@@ -1,6 +1,6 @@
 const router = require("express").Router();
-const requireAuth = require("../middlewares/requireAuth");
 const authorize = require("../middlewares/authorize");
+const requireAuth = require("../middlewares/requireAuth");
 
 const { getMe, updateMe } = require("../controllers/userController");
 router.use(requireAuth);

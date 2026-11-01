@@ -56,27 +56,22 @@ const login = async (req, res) => {
         if (!secret || Buffer.byteLength(secret) < 32) {
             throw new Error("JWT_SECRET must contain at least 32 bytes");
         }
-        const accessToken = jwt.sign(
-            {
-            id: user.id,
-                email: user.email,
-                role: user.role
-            }
-            , secret, 
+        const accessToken = jwt.sign({}, secret,
             {
                 algorithm: "HS256",
+                subject: String(user.id),
                 expiresIn: "1h"
             }
-        )
-        res.json(
+        );
+        const { password_hash, ...profile } = user;
+        return res.json(
             {
-                message: 'Đăng nhập thành công',
-                accessToken,
-                user: {
-                    id: user.id,
-                    full_name: user.full_name,
-                    email: user.email,
-                    role: user.role
+                success: true,
+                data: {
+                    accessToken,
+                    tokenType: "Bearer",
+                    expiresIn: 3600,
+                    user: profile
                 }
             }
         )

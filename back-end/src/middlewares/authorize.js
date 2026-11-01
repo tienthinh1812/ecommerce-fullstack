@@ -1,38 +1,23 @@
-const jwt = require("jsonwebtoken");
-const users = require("../models/userModel");
-const requireAuth = async (req, res, next) => {
-    const header = req.get("Authorization") || "";
-    const match = /^Bearer\s+(\S+)$/i.exec(header);
-    const unauthorized =  () => {
-        res.status(401).json(
-            {
-                success: false,
-                messsage: "Token thiếu, không hợp lệ hoặc hết hạn"
-            }
-        )
-    }
-    if (!match) return unauthorized();
-    const secret = process.env.JWT_SECRET;
-    if (!secret || Buffer.byteLength(secret) < 32) {
-        return next(new Error("Invalid JWT_SECRET"))
-    }
-    let payload;
-    try {
-        payload = jwt.verify(match[1], secret, { algorithms: ["HS256"] });
-    } catch (error) {
-        return unauthorized()
-    }
-    const id = Number(payload.sub);
-    if (!Number.isSafeInteger(id) || id <= 0) return unauthorized();
-    try {
-        const user = await users.findById(id);
-        if (!user) return unauthorized();
-        req.user = user;
+const authorize = (...roles) => 
+    (req, res, next) => {
+        if (!req.user) {
+            return res.status(401).json(
+                {
+                    success: false,
+                    message: "Cần đăng nhập"
+                }
+            )
+        }
+        if (!roles.includes(req.user.role)) {
+            return res.status(403).json(
+                {
+                    success: false,
+                    message: "Không đủ quyền truy cập"
+                }
+            )
+        }
         return next();
-
-    } catch (error) {
-        return next(error);
     }
-}
 
-module.exports = requireAuth
+
+module.exports = authorize;

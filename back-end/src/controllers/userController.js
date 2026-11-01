@@ -1,5 +1,5 @@
 const users = require("../models/userModel");
-const { validProfile } = require();
+const { validProfile } = require("../utils/authValidation");
 const getMe = (req, res) => res.json({
     success: true,
     data: req.user
@@ -22,6 +22,7 @@ const updateMe = async (req, res, next) => {
                 message: "Tai khoan khong con ton tai"
             });
         }
+        return res.json({success: true, data: user})
     } catch (error) { next(error); }
 };
 module.exports = {
