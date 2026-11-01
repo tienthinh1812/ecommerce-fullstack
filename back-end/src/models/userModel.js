@@ -16,10 +16,10 @@ const findForlogin = async (email) => {
 const createCustomer = async (data, hash) => {
     const [roles] = await pool.execute(
         "SELECT id FROM roles WHERE name = ?", ["CUSTOMER"]);
-    if (!roles[0]) throw new Error("Missing CUSTOMER role");
+    if (!roles[0]) throw new Error("Missing CUSTOMER role");    
     const [result] = await pool.execute(
-        `INSERT INTO users (role_id, full_name, email, phone, passsword_hash) VALUES (?,?,?,?,?)`,
-        [roles[0].id, data.full_name, data.email, data.phone, hash]
+        `INSERT INTO users (role_id, full_name, email, password_hash, phone) VALUES (?,?,?,?,?)`,
+        [roles[0].id, data.full_name, data.email, hash, data.phone]
     );
     return findById(result.insertId);
 };
