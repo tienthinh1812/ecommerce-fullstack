@@ -4,11 +4,11 @@ const products = require("../models/productModel");
 const withTransaction = require("../utils/withTransaction");
 const { categoryBody, productBody } = require("../utils/catalogValidation");
 const categorySeeds = [
-    { name: "Bàn ghế", slug: "ban-ghe" },
-    { name: "Giường ngủ", slug: "giuong-ngu" },
-    { name: "Tủ quần áo", slug: "tu-quan-ao" },
-    { name: "Sofa", slug: "sofa" },
-    { name: "Bàn ăn", slug: "ban-an" },
+    { name: "Bàn ghế", slug: "ban-ghe", status: "active" },
+    { name: "Giường ngủ", slug: "giuong-ngu", status: "active" },
+    { name: "Tủ quần áo", slug: "tu-quan-ao", status: "active" },
+    { name: "Sofa", slug: "sofa", status: "active" },
+    { name: "Bàn ăn", slug: "ban-an", status: "active" },
 ];
 const productSeeds = [
     {
