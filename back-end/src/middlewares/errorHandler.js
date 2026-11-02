@@ -1,21 +1,25 @@
 const errorHandler = (err, req, res, next) => {
-    if (res.headerSent) return next(err);
+    if (res.headersSent) return next(err);
+    const send = (status, message) => res.status(status).json({
+        success: false, message
+    });
     if (err.type === "entity.parse.failed") {
-        return res.status(400).json({
-            success: false,
-            message: "JSON khong hop le"
-        });
+        return send(400, "JSON không hợp lệ");
     }
     if (err.code === "ER_DUP_ENTRY") {
-        return res.status(409).json({
-            success: false,
-            message: "Email hoac so dien thoai da ton tai"
-        });
+        return send(409, "Giá trị duy nhất đã tồn tại: kiểm tra email, phone, SKU, slug");
+    }
+    if (err.code === "ER_ROW_IS_REFERENCED_2") {
+        return send(409, "Dữ liệu đang được tham chiếu, không thể xóa");
+    }
+    if (err.code === "ER_NO_REFERENCED_ROW_2") {
+        return send(400, "Dữ liệu tham chiếu không tồn tại");
+    }
+    if (Number.isInteger(err.statusCode) &&
+        err.statusCode >= 400 && err.statusCode < 500) {
+        return send(err.statusCode, err.message);
     }
     console.error(err);
-    return res.status(500).json({
-        success: false,
-        message: "Loi he thong"
-    });
+    return send(500, "Lỗi hệ thống");
 };
 module.exports = errorHandler;
