@@ -101,7 +101,7 @@ const seedCatalog = async () => {
       for (const item of productSeeds) {
         // Tìm sản phẩm đã tồn tại theo slug
         const [rows] = await db.execute(
-          "SELECT id FROM product WHERE slug = ?",
+          "SELECT id FROM products WHERE slug = ?",
           [item.slug],
         );
 
@@ -116,7 +116,7 @@ const seedCatalog = async () => {
         }
         // Thêm sản phẩm theo đúng cấu trúc bảng products
         const [result] = await db.execute(
-          `INSERT INTO product (
+          `INSERT INTO products (
                         categories_id,
                         name,
                         slug,

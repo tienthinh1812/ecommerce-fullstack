@@ -69,11 +69,11 @@ const productBody = (body) => {
     if (typeof body.categories_id !== "number") {
         fail(400, "categories_id phải là số dương");
     }
-    if (!Array.isArray(body.images) || body.images.length > 10) {
+    /*if (!Array.isArray(body.images) || body.images.length > 10) {
         fail(400, "images phải là mảng, tối đa 10 URL");
     }
     const images = body.images.map((item) => url(item, "images"));
-    if (new Set(images).size !== images.length) fail(400, "URL ảnh bị trùng");
+    if (new Set(images).size !== images.length) fail(400, "URL ảnh bị trùng");*/
     const original = money(body.original_price, "original_price");
     const sale = money(body.price, "price");
     if (Number(sale) > Number(original)) {
@@ -84,10 +84,12 @@ const productBody = (body) => {
         name: text(body.name, 255, "name"),
         slug: slug(body.slug, 255),
         description: text(body.description, 500, "description", true),
-        original_price: original, price: sale,
+        price: sale,
+        original_price: original, 
         stock_quantity: integer(body.stock_quantity, "stock_quantity"),
-        status: status(body.status, ["ACTIVE", "INACTIVE", "DISCONTINUED"]), images
-    };
+        status: status(body.status, ["ACTIVE", "INACTIVE", "DISCONTINUED"])
+    };;
+    
 };
 const statusBody = (body) => {
     object(body, ["status"], ["status"]);
