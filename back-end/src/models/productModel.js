@@ -25,50 +25,62 @@ const find = async (id, management = false, db = pool) => {
   if (!rows[0]) return null;
   const [images] = await db.execute(
     `SELECT id, image_url, is_primary, sort_order FROM product_images
-    WHERE product_id = ? ORDER BY sort_order, id`, [id]
-  )
+    WHERE product_id = ? ORDER BY sort_order, id`,
+    [id],
+  );
   return { ...rows[0], images };
 };
 
 const lock = async (id, db) => {
   const [rows] = await db.execute(
-    "SELECT id FROM products WHERE id = ? FOR UPDATE", [id]
-  )
+    "SELECT id FROM products WHERE id = ? FOR UPDATE",
+    [id],
+  );
   return rows[0];
-}
+};
 
-const values = (data) => [data.category_id, data.name, data.slug,
-data.description, data.price, data.original_price, data.price, data.material,
-  data.stock_quantity, data.status];
+const values = (data) => [
+  data.categories_id,
+  data.name,
+  data.slug,
+  data.description,
+  data.price,
+  data.original_price,
+  data.material,
+  data.stock_quantity,
+  data.status,
+];
 
 const insert = async (data, db) => {
   const [result] = await db.execute(
-    `INSERT INTO products (category_id, name, slug, description, price, original_price, price, material, stock_quantity, status)
-    VALUES(?,?,?,?,?,?,?,?,?,?)`, values(data)
+    `INSERT INTO products (categories_id, name, slug, description, price, original_price, material, stock_quantity, status)
+    VALUES(?,?,?,?,?,?,?,?,?)`,
+    values(data),
   );
   return result.insertId;
-}
+};
 
 const update = async (id, data, db) => {
   await db.execute(
-    `UPDATE, products SET category_id = ?, name = ?, slug = ?, description = ?, price = ?, original_price =?, 
-    price = ?, material = ?, stock_quantity = ?, status = ?
-    WHERE id = ?`, [...values(data), id]
+    `UPDATE products SET categories_id = ?, name = ?, slug = ?, description = ?, price = ?, original_price = ?, material = ?, stock_quantity = ?, status = ?
+    WHERE id = ?`,
+    [...values(data), id],
   );
-}
+};
 
 const replaceImages = async (id, urls, db) => {
   await db.execute("DELETE FROM product_images WHERE product_id = ?", [id]);
   for (const [index, imageURL] of urls.entries()) {
     await db.execute(
       `INSERT INTO product_images (product_id, image_url, is_primary, sort_order)
-      VALUES (?,?,?,?)`, [id, imageURL, index === 0, index]
-    )
+      VALUES (?,?,?,?)`,
+      [id, imageURL, index === 0, index],
+    );
   }
-}
+};
 
 const setStatus = async (id, value, db) => {
-  await db.execute("UPDATE products SET status = ? WHERE id = ?", [value, id])
-}
+  await db.execute("UPDATE products SET status = ? WHERE id = ?", [value, id]);
+};
 
 module.exports = { list, find, lock, insert, update, replaceImages, setStatus };
