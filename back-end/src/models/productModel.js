@@ -3,7 +3,7 @@ const publicWhere = `p.status = 'ACTIVE' AND c.status = 'ACTIVE'`;
 const list = async (management = false) => {
   const where = management ? "" : `WHERE ${publicWhere}`;
   const [rows] = await pool.execute(
-    `SELECT p.id, p.categories_id, p.name, c.name, p.slug,
+    `SELECT p.id, p.categories_id, p.name, c.name, p.slug, p.sku,
         p.description, p.price, p.original_price, p.material, p.stock_quantity, p.status, i.image_url
         FROM products p
         JOIN categories c ON c.id = p.categories_id
@@ -43,6 +43,7 @@ const values = (data) => [
   data.categories_id,
   data.name,
   data.slug,
+  data.sku,
   data.description,
   data.price,
   data.original_price,
@@ -53,8 +54,8 @@ const values = (data) => [
 
 const insert = async (data, db) => {
   const [result] = await db.execute(
-    `INSERT INTO products (categories_id, name, slug, description, price, original_price, material, stock_quantity, status)
-    VALUES(?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO products (categories_id, name, slug, sku, description, price, original_price, material, stock_quantity, status)
+    VALUES(?,?,?,?,?,?,?,?,?,?)`,
     values(data),
   );
   return result.insertId;
@@ -62,7 +63,7 @@ const insert = async (data, db) => {
 
 const update = async (id, data, db) => {
   await db.execute(
-    `UPDATE products SET categories_id = ?, name = ?, slug = ?, description = ?, price = ?, original_price = ?, material = ?, stock_quantity = ?, status = ?
+    `UPDATE products SET categories_id = ?, name = ?, slug = ?, sku = ?, description = ?, price = ?, original_price = ?, material = ?, stock_quantity = ?, status = ?
     WHERE id = ?`,
     [...values(data), id],
   );

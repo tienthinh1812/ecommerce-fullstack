@@ -71,7 +71,8 @@ const productBody = (body) => {
   const fields = [
     "categories_id",
     "name",
-    "slug",
+      "slug",
+    "sku",
     "description",
     "price",
     "original_price",
@@ -83,7 +84,8 @@ const productBody = (body) => {
   object(body, fields, [
     "categories_id",
     "name",
-    "slug",
+      "slug",
+    "sku",
     "description",
     "price",
     "original_price",
@@ -106,7 +108,8 @@ const productBody = (body) => {
     fail(400, "Giá bán không được lớn hơn giá gốc");
   }
   return {
-    categories_id: parseId(body.categories_id),
+      categories_id: parseId(body.categories_id),
+      sku:text(body.sku, 50, "sku"),
     name: text(body.name, 255, "name"),
     slug: slug(body.slug, 255),
     description: text(body.description, 500, "description", true),
