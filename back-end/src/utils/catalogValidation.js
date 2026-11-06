@@ -44,6 +44,7 @@ const integer = (value, field) => {
     if (!Number.isInteger(value) || value < 0 || value > 2147483647) {
         fail(400, `${field} phải là số nguyên không âm hợp lệ`);
     }
+    return value;
 };
 const status = (value, allowed) => {
     if (!allowed.includes(value)) fail(400, "Trạng thái không hợp lệ");
