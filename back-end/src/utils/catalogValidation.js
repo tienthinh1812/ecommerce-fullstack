@@ -60,12 +60,13 @@ const money = (value, field) => {
   return value;
 };
 const categoryBody = (body) => {
-  const fields = ["name", "slug"];
-  object(body, fields, ["name", "slug"]);
-  return {
-    name: text(body.name, 100, "name"),
-    slug: slug(body.slug, 150),
-  };
+    const fields = ["name", "slug", "status"];
+    object(body, fields, ["name", "slug", "status"]);
+    return {
+        name: text(body.name, 100, "name"),
+        slug: slug(body.slug, 150),
+        status: status(body.status, ["ACTIVE", "INACTIVE"])
+    };
 };
 const productBody = (body) => {
   const fields = [
