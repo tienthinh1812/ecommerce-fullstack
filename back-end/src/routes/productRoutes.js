@@ -5,7 +5,8 @@ const requireAuth = require("../middlewares/requireAuth");
 const authorize = require("../middlewares/authorize")
 
 router.get("/", asyncRoute(productController.listPublic));
-router.get("/:id", asyncRoute(productController.detail))
+router.get("/", asyncRoute(productController.filterProducts));
+router.get("/:id", asyncRoute(productController.detail));
 router.use(requireAuth, authorize("MANAGER", "ADMIN"));
 router.post("/", asyncRoute(productController.create));
 router.put("/:id", asyncRoute(productController.update));

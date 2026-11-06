@@ -68,7 +68,6 @@ const update = async (id, data, db) => {
     [...values(data), id],
   );
 };
-
 const replaceImages = async (id, urls, db) => {
   await db.execute("DELETE FROM product_images WHERE product_id = ?", [id]);
   for (const [index, imageURL] of urls.entries()) {
@@ -79,9 +78,59 @@ const replaceImages = async (id, urls, db) => {
     );
   }
 };
-
+const filter = async (filters) => {
+  let sql = `
+        SELECT
+            p.*,
+            c.name AS categories_name,
+            (
+                SELECT i.image_url
+                FROM product_images i
+                WHERE i.product_id = p.id
+                ORDER BY i.is_primary DESC, i.sort_order ASC, i.id ASC
+                LIMIT 1
+            ) AS image_url
+        FROM products p
+        JOIN categories c ON c.id = p.categories_id
+        WHERE p.status = 'ACTIVE'
+        AND c.status = 'ACTIVE'
+    `;
+  const params = [];
+  // Lọc theo danh mục
+  if (filters.categories_id !== undefined) {
+    sql += ` AND p.categories_id = ?`;
+    params.push(filters.categories_id);
+  }
+  // Lọc theo giá thấp nhất
+  if (filters.min_price !== undefined) {
+    sql += ` AND p.price >= ?`;
+    params.push(filters.min_price);
+  }
+  // Lọc theo giá cao nhất
+  if (filters.max_price !== undefined) {
+    sql += ` AND p.price <= ?`;
+    params.push(filters.max_price);
+  }
+  // Tìm kiếm theo tên sản phẩm
+  if (filters.keyword) {
+    sql += ` AND p.name LIKE ?`;
+    params.push(`%${filters.keyword}%`);
+  }
+  sql += ` ORDER BY p.id DESC`;
+  const [rows] = await pool.execute(sql, params);
+  return rows;
+};
 const setStatus = async (id, value, db) => {
   await db.execute("UPDATE products SET status = ? WHERE id = ?", [value, id]);
 };
 
-module.exports = { list, find, lock, insert, update, replaceImages, setStatus };
+module.exports = {
+  list,
+  find,
+  lock,
+  insert,
+  update,
+  replaceImages,
+  setStatus,
+  filter
+};
