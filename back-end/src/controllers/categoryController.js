@@ -1,6 +1,6 @@
 const categories = require("../models/categoryModel");
 const { categoryBody } = require("../utils/catalogValidation");
-const { fail, parseId } = requrie("../utils/catalogHelpers");
+const { fail, parseId } = require("../utils/catalogHelpers");
 const listPublic = async (req, res) => {
     res.json({
         success: true,
