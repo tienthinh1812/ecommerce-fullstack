@@ -48,9 +48,8 @@ const view = async (db, userId) => {
 };
 
 const run = (userId, work) =>
-  withTransaction(async (db) => {
-    const cartId = await model.lockCart(db, userId);
-
+    withTransaction(async (db) => {
+        const cartId = await model.lockCart(db, userId);
     return work(db, cartId);
   });
 
@@ -93,16 +92,16 @@ const save = (userId, input, itemId = null) =>
   });
 
 const remove = (userId, itemId = null) =>
-  run(userId, async (db, cartId) => {
-    const rows = await model.items(db, cartId);
+    run(userId, async (db, cartId) => {
+      const rows = await model.allItems(db, userId);
+        
     if (itemId !== null && !rows.some((row) => row.id === itemId)) {
       fail(404, " Không tìm thấy dòng trong giỏi của bạn");
-    }
-
+      }
     await model.removeItems(
       db,
       userId,
-      itemId === null ? rows.map((row) => row.id) : [itemId],
+      itemId || null,
     );
     await model.touch(db, cartId);
 

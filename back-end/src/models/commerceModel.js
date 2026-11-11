@@ -1,4 +1,4 @@
-const lockCart = async (db, userId, input) => {
+const lockCart = async (db, userId) => {
   await db.execute(
     `INSERT INTO carts (user_id, product_id, quantity) VALUES (?,?,?)
         ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
@@ -48,11 +48,15 @@ const putItem = async (db, userId, productId, quantity) => {
   );
 };
 
-const removeItems = async (db, userId, id) => {
-  await db.execute("DELETE FROM carts WHERE use_id = ? AND id = ?", [
-    userId,
-    id,
-  ]);
+const removeItems = async (db, userId, id = null) => {
+  let sql = `DELETE FROM carts WHERE user_id = ?`;
+  let params = [userId];
+
+  if (id !== null) {
+    sql += ` AND id = ?`;
+    params.push(id);
+  }
+  await db.execute(sql, params);
 };
 
 const touch = async (db, id) => {

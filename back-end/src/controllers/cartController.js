@@ -16,4 +16,13 @@ const update = async (req, res) => {
     res.json({ success: true, data });
 }
 
-module.exports = {get, add, update}
+const remove = async (req, res) => {
+    const data = await service.remove(req.user.id, parseId(req.params.id));
+    res.json({success: true, data})
+}
+
+const clear = async (req, res) => {
+    res.json({success: true, data: await service.remove(req.user.id)})
+}
+
+module.exports = {get, add, update, remove, clear}
