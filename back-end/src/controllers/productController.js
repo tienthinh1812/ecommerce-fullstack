@@ -48,7 +48,50 @@ const remove = async (req, res) => {
   await service.changeStatus(parseId(req.params.id), "DISCONTINUED");
   res.json({ success: true, message: "Đã ngừng kinh doanh sản phẩm" });
 };
+const filterProducts = async (req, res) => {
+  const { categories_id, min_price, max_price, keyword } = req.query;
+  // Kiểm tra ID danh mục
+  const categoryId = categories_id !== undefined
+    ? parseId(categories_id)
+    : undefined;
+  // Kiểm tra định dạng giá
+  const priceRegex = /^(0|[1-9]\d{0,12})(\.\d{1,2})?$/;
 
+  if (min_price !== undefined && !priceRegex.test(min_price)) {
+    fail(400, "min_price không hợp lệ");
+  }
+
+  if (max_price !== undefined && !priceRegex.test(max_price)) {
+    fail(400, "max_price không hợp lệ");
+  }
+  // Kiểm tra giá tối thiểu và tối đa
+  if (
+    min_price !== undefined &&
+    max_price !== undefined &&
+    BigInt(min_price.replace(".", "").padEnd(
+      min_price.includes(".") ? min_price.indexOf(".") + 3 : min_price.length + 2,
+      "0"
+    )) >
+    BigInt(max_price.replace(".", "").padEnd(
+      max_price.includes(".") ? max_price.indexOf(".") + 3 : max_price.length + 2,
+      "0"
+    ))
+  ) {
+    fail(400, "min_price không được lớn hơn max_price");
+  }
+  const data = await product.filter({
+    categories_id: categoryId,
+    min_price,
+    max_price,
+    keyword
+  });
+
+  res.json({
+    success: true,
+    total: data.length,
+    data
+  });
+};
 module.exports = {
   listPublic,
   detail,
@@ -58,4 +101,5 @@ module.exports = {
   update,
   changeStatus,
   remove,
+  filterProducts
 };

@@ -60,19 +60,19 @@ const money = (value, field) => {
   return value;
 };
 const categoryBody = (body) => {
-    const fields = ["name", "slug", "status"];
-    object(body, fields, ["name", "slug", "status"]);
-    return {
-        name: text(body.name, 100, "name"),
-        slug: slug(body.slug, 150),
-        status: status(body.status, ["ACTIVE", "INACTIVE"])
-    };
+  const fields = ["name", "slug", "status"];
+  object(body, fields, ["name", "slug", "status"]);
+  return {
+    name: text(body.name, 100, "name"),
+    slug: slug(body.slug, 150),
+    status: status(body.status, ["ACTIVE", "INACTIVE"])
+  };
 };
 const productBody = (body) => {
   const fields = [
     "categories_id",
     "name",
-      "slug",
+    "slug",
     "sku",
     "description",
     "price",
@@ -85,7 +85,7 @@ const productBody = (body) => {
   object(body, fields, [
     "categories_id",
     "name",
-      "slug",
+    "slug",
     "sku",
     "description",
     "price",
@@ -109,8 +109,8 @@ const productBody = (body) => {
     fail(400, "Giá bán không được lớn hơn giá gốc");
   }
   return {
-      categories_id: parseId(body.categories_id),
-      sku:text(body.sku, 50, "sku"),
+    categories_id: parseId(body.categories_id),
+    sku: text(body.sku, 50, "sku"),
     name: text(body.name, 255, "name"),
     slug: slug(body.slug, 255),
     description: text(body.description, 500, "description", true),
