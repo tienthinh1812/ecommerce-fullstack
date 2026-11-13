@@ -1,7 +1,14 @@
 const pool = require("../config/database");
 const list = async (management = false) => {
     const where = management ? "" : "WHERE status = 'ACTIVE'";
-    const [rows] = await pool.execute(`SELECT id, parent_id, name, slug, status FROM categories ORDER BY id`);
+
+    const [rows] = await pool.execute(`
+        SELECT id, parent_id, name, slug, status
+        FROM categories
+        ${where}
+        ORDER BY id
+    `);
+
     return rows;
 };
 const find = async (id, db = pool) => {
