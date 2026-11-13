@@ -47,9 +47,9 @@ const view = async (db, userId) => {
   };
 };
 
-const run = (userId, work) =>
-    withTransaction(async (db) => {
-        const cartId = await model.lockCart(db, userId);
+const run = (userId, input, work) =>
+  withTransaction(async (db) => {
+    const cartId = await model.lockCart(db, userId, input);
     return work(db, cartId);
   });
 
@@ -59,7 +59,7 @@ const get = (userId) =>
   });
 
 const save = (userId, input, itemId = null) =>
-  run(userId, async (db, cartId) => {
+  run(userId, input, async (db, cartId) => {
     const rows = !itemId
       ? await model.items(db, cartId)
       : await model.allItems(db, userId);
@@ -92,17 +92,13 @@ const save = (userId, input, itemId = null) =>
   });
 
 const remove = (userId, itemId = null) =>
-    run(userId, async (db, cartId) => {
-      const rows = await model.allItems(db, userId);
-        
+  run(userId, null, async (db, cartId) => {
+    const rows = await model.allItems(db, userId);
+
     if (itemId !== null && !rows.some((row) => row.id === itemId)) {
       fail(404, " Không tìm thấy dòng trong giỏi của bạn");
-      }
-    await model.removeItems(
-      db,
-      userId,
-      itemId || null,
-    );
+    }
+    await model.removeItems(db, userId, itemId || null);
     await model.touch(db, cartId);
 
     return view(db, userId);
