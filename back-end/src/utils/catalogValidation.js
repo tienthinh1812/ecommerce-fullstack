@@ -65,7 +65,7 @@ const categoryBody = (body) => {
   return {
     name: text(body.name, 100, "name"),
     slug: slug(body.slug, 150),
-    status: status(body.status, ["ACTIVE", "INACTIVE"])
+    status: status(body.status, ["ACTIVE", "INACTIVE"]),
   };
 };
 const productBody = (body) => {

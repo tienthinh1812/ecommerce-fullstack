@@ -1,9 +1,11 @@
-const lockCart = async (db, userId) => {
-  await db.execute(
-    `INSERT INTO carts (user_id, product_id, quantity) VALUES (?,?,?)
+const lockCart = async (db, userId, input) => {
+  if (input) {
+    await db.execute(
+      `INSERT INTO carts (user_id, product_id, quantity) VALUES (?,?,?)
         ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
-    [userId, 1, 1],
-  );
+      [userId, input.product_id, input.quantity],
+    );
+  }
   const [rows] = await db.execute(
     "SELECT id FROM carts WHERE user_id = ? FOR UPDATE",
     [userId],
