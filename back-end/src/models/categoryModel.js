@@ -1,7 +1,6 @@
 const pool = require("../config/database");
 const list = async (management = false) => {
     const where = management ? "" : "WHERE status = 'ACTIVE'";
-
     const [rows] = await pool.execute(`
         SELECT id, parent_id, name, slug, status
         FROM categories
@@ -20,7 +19,7 @@ const insert = async (data, db = pool) => {
     return result.insertId;
 };
 const update = async (id, data) => {
-    await pool.execute(` UPDATE categories SET name = ?, slug = ?, status = ? WHERE id = ?`, [data.name, data.slug, data.status]);
+    await pool.execute(` UPDATE categories SET name = ?, slug = ?, status = ? WHERE id = ?`, [data.name, data.slug, data.status, id]);
 };
 const remove = async (id) => {
     const [result] = await pool.execute("DELETE FROM categories WHERE id = ?", [id]);

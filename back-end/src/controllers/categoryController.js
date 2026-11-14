@@ -16,7 +16,7 @@ const detail = async (req, res) => {
     res.json({ success: true, data: item });
 };
 const create = async (req, res) => {
-    const id = await categories.insert(categoryBody(req.Body));
+    const id = await categories.insert(categoryBody(req.body));
     res.status(201).json({ success: true, data: await categories.find(id) });
 };
 const update = async (req, res) => {

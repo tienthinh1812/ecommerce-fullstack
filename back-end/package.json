@@ -9,7 +9,8 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/seeders/seed.js",
     "verify:seed": "node src/seeders/verifySeed.js",
-    "seed:catalog": "node src/seeders/catalogSeeder.js"
+    "seed:catalog": "node src/seeders/catalogSeeder.js",
+    "seed:search": "node src/seeders/searchSeeder.js"
   },
   "keywords": [],
   "author": "",
