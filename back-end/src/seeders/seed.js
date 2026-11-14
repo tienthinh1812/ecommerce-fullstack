@@ -36,7 +36,7 @@ const seed = async () => {
                 "SELECT id FROM users WHERE email = ?", [account.email]
             )
             if (existing.length) {
-            console.log(`Bỏ qua tài khoản đã có : ${account.email}`);
+                console.log(`Bỏ qua tài khoản đã có : ${account.email}`);
                 continue;
             }
             const roleId = roleIds.get(account.role);
