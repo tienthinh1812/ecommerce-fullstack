@@ -28,29 +28,22 @@ const cartBody = (body, adding = false) => {
     };
 }
 const orderBody = (body) => {
-    const fields = ["cart_item_ids", "recipient_name", "phone",
-        "province", "district", "ward", "street_address"];
+    const fields = ["cart_item_ids", "address_id", "shipping_method_id", "payment_method"];
     object(body, fields);
     const ids = body.cart_item_ids;
     if (!Array.isArray(ids) || ids.length < 1 || ids.length > 100) {
         fail(400, "Chọn từ 1 đến 100 dòng giỏ hàng");
     }
+    
     ids.forEach(idNumber);
 
     if (new Set(ids).size !== ids.length) fail(400, "cart_item_ids bị trùng");
-    const phone = text(body.phone, 20, "recipient_phone");
-
-    if (!/^0\d{9}$/.test(phone)) fail(400, "Số điện thoại gồm 10 số, bắt đầu bằng 0");
 
     if (body.payment_method !== "COD") fail(400, "Buổi này chỉ nhận COD");
     return {
         cart_item_ids: ids,
-        phone: phone,
-        recipient_name: text(body.recipient_name, 100, "recipient_name"),
-        province: text(body.province, 100, "province"),
-        district: text(body.district, 100, "district"),
-        ward: text(body.ward, 100, "ward"),
-        street_address: text(body.street_address, 100, "street_address"),
+        address_id: idNumber(body.address_id),
+        shipping_method_id: idNumber(body.shipping_method_id)
     }
 }
 
