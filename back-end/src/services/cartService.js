@@ -20,9 +20,9 @@ const view = async (db, userId) => {
   let subtotal = 0n;
   const data = [];
   for (const row of rows) {
-    const product = await model.lockProduct(db, row.product_id);
+    const product = await model.readProduct(db, row.product_id);
 
-    if (!product) fail(409, "Dữ liệu sản phần không còn hợp lệ");
+    if (!product) fail(409, "Dữ liệu sản phẩm không còn hợp lệ");
     const line = cents(product.price) * BigInt(row.quantity);
     subtotal += line;
     const reason = unavailable(product, row.quantity);
@@ -47,22 +47,17 @@ const view = async (db, userId) => {
   };
 };
 
-const run = (userId, input, work) =>
+const run = (userId, work) =>
   withTransaction(async (db) => {
-    const cartId = await model.lockCart(db, userId, input);
-    return work(db, cartId);
+    await model.lockCart(db, userId);
+    return work(db);
   });
 
-const get = (userId) =>
-  withTransaction(async (db) => {
-    return view(db, userId);
-  });
+const get = (userId) => withTransaction((db) => view(db, userId));
 
 const save = (userId, input, itemId = null) =>
-  run(userId, input, async (db, cartId) => {
-    const rows = !itemId
-      ? await model.items(db, cartId)
-      : await model.allItems(db, userId);
+  run(userId, async (db) => {
+    const rows = await model.allItems(db, userId);
 
     const old =
       itemId === null
@@ -72,35 +67,30 @@ const save = (userId, input, itemId = null) =>
     if (itemId !== null && !old)
       fail(409, "Không tìm thấy dòng trong giỏ của bạn");
     if (!old && rows.length >= 100) fail(400, "Giỏ hàng tối đa 100 sản phẩm");
+
     const productId = old ? old.product_id : input.product_id;
-    const ids = [...new Set([...rows.map((row) => row.product_id), productId])];
-    const locked = new Map();
-    for (const id of ids.sort((a, b) => a - b)) {
-      locked.set(id, await model.lockProduct(db, id));
-    }
+    const product = await model.lockProduct(db, productId);
+
     const nextQuantity =
       itemId === null ? (old?.quantity || 0) + input.quantity : input.quantity;
-    console.log(nextQuantity);
 
     if (nextQuantity > 2147483647) fail(409, "Số lượng vượt giới hạn");
-    const reason = unavailable(locked.get(productId), nextQuantity);
+    const reason = unavailable(product, nextQuantity);
     if (reason) fail(409, reason);
 
     await model.putItem(db, userId, productId, nextQuantity);
-    await model.touch(db, userId);
     return view(db, userId);
   });
 
 const remove = (userId, itemId = null) =>
-  run(userId, null, async (db, cartId) => {
-    const rows = await model.allItems(db, userId);
-
-    if (itemId !== null && !rows.some((row) => row.id === itemId)) {
-      fail(404, " Không tìm thấy dòng trong giỏi của bạn");
+  run(userId, async (db) => {
+    if (itemId !== null) {
+      const rows = await model.allItems(db, userId);
+      if (!rows.some((row) => row.id === itemId)) {
+        fail(404, "Không tìm thấy dòng trong giỏ của bạn");
+      }
     }
-    await model.removeItems(db, userId, itemId || null);
-    await model.touch(db, cartId);
-
+    await model.removeItems(db, userId, itemId);
     return view(db, userId);
   });
 

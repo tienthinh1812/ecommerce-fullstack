@@ -1,16 +1,21 @@
-const lockCart = async (db, userId, input) => {
-  if (input) {
-    await db.execute(
-      `INSERT INTO carts (user_id, product_id, quantity) VALUES (?,?,?)
-        ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`,
-      [userId, input.product_id, input.quantity],
-    );
-  }
+const lockCart = async (db, userId) => {
   const [rows] = await db.execute(
-    "SELECT id FROM carts WHERE user_id = ? FOR UPDATE",
+    "SELECT id FROM carts WHERE user_id = ? ORDER BY id FOR UPDATE",
     [userId],
   );
-  return rows[0].id;
+  return rows[0]?.id ?? null;
+};
+
+const readProduct = async (db, id) => {
+  const [rows] = await db.execute(
+    `SELECT p.id, p.name, p.sku, p.slug, p.description, p.price,
+            p.stock_quantity, p.status,
+            (SELECT c.status FROM categories c
+              WHERE c.id = p.categories_id) AS category_status
+       FROM products p WHERE p.id = ?`,
+    [id],
+  );
+  return rows[0];
 };
 
 const allItems = async (db, userId) => {
@@ -19,24 +24,19 @@ const allItems = async (db, userId) => {
         WHERE user_id = ? ORDER BY product_id`,
     [userId],
   );
-
   return rows;
 };
-
-const items = async (db, cartId) => {
-  const [rows] = await db.execute(
-    `SELECT id, product_id, quantity FROM carts
-        WHERE id = ? ORDER BY product_id`,
-    [cartId],
-  );
-  return rows;
-};
+// Bảng carts không có bảng giỏ riêng: lấy toàn bộ dòng của người dùng.
+const items = async (db, userId) => allItems(db, userId);
 
 const lockProduct = async (db, id) => {
   const [rows] = await db.execute(
-    `SELECT p.id, p.name, p.sku, p.slug, p.description, p.price, p.stock_quantity, p.status, c.status AS category_status
-        FROM products p JOIN categories c ON c.id = p.categories_id
-        WHERE p.id = ? FOR UPDATE`,
+    `SELECT p.id, p.name, p.sku, p.slug, p.description, p.price,
+            p.stock_quantity, p.status,
+            (SELECT c.status FROM categories c
+              WHERE c.id = p.categories_id) AS category_status
+       FROM products p
+      WHERE p.id = ? FOR UPDATE`,
     [id],
   );
   return rows[0];
@@ -49,16 +49,18 @@ const putItem = async (db, userId, productId, quantity) => {
     [userId, productId, quantity, quantity],
   );
 };
-
-const removeItems = async (db, userId, id = null) => {
-  let sql = `DELETE FROM carts WHERE user_id = ?`;
-  let params = [userId];
-
-  if (id !== null) {
-    sql += ` AND id = ?`;
-    params.push(id);
+const removeItems = async (db, userId, ids = null) => {
+  if (ids === null) {
+    await db.execute(`DELETE FROM carts WHERE user_id = ?`, [userId]);
+    return;
   }
-  await db.execute(sql, params);
+  const list = Array.isArray(ids) ? ids : [ids];
+  if (!list.length) return;
+  const marks = list.map(() => "?").join(",");
+  await db.execute(
+    `DELETE FROM carts WHERE user_id = ? AND id IN (${marks})`,
+    [userId, ...list],
+  );
 };
 
 const touch = async (db, id) => {
