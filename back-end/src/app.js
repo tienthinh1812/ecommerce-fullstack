@@ -10,6 +10,10 @@ const productRoutes = require("./routes/productRoutes");
 const managementRoutes = require("./routes/managementRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const categoriesRoutes = require("./routes/categoryRoutes");
+const orderWorkflowRoutes = require("./routes/orderWorkflowRoutes");
+const purchaseActionRoutes = require("./routes/purchaseActionRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const checkoutRoutes = require("./routes/checkoutRoutes");
 
 const app = express();
 app.use(cors({ origin: process.env.FRONTEND_URL }));
@@ -22,6 +26,10 @@ app.use("/api/categories", categoriesRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/management", managementRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/management", orderWorkflowRoutes);
+app.use("/api", purchaseActionRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/checkout", checkoutRoutes)
 
 app.get("/", (req, res) => {
   res.json({ message: "E-commerce API is running" });
