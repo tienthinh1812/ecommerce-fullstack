@@ -10,8 +10,6 @@ const listShipping = async () => {
     );
     return rows;
 };
-
-// Không có bảng payment_methods, danh sách lấy từ utils/paymentMethods.js
 const listPayments = async () => paymentMethods.active();
 
 const lockShipping = async (db, id) => {
@@ -23,7 +21,6 @@ const lockShipping = async (db, id) => {
     return rows[0];
 };
 
-// Không có dòng nào để khóa; chỉ kiểm tra mã đang hoạt động.
 const lockPayment = async (db, code) =>
     paymentMethods.active().find((m) => m.code === code);
 
