@@ -2,9 +2,13 @@ const product = require("../models/productModel");
 const { parseId, fail } = require("../utils/catalogHelpers");
 const service = require("../services/productService");
 const { statusBody, productBody } = require("../utils/catalogValidation");
+const productSearch = require("../services/productSearchService");
+const { parseProductQuery } = require("../utils/productQuery");
 
 const listPublic = async (req, res) => {
-  res.json({ success: true, data: await product.list() });
+  const query = parseProductQuery(req.query);
+  const result = await productSearch.search(query);
+  res.json({ success: true, ...result });
 };
 
 const listManagement = async (req, res) => {
