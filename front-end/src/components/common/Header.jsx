@@ -14,7 +14,7 @@ const Header = () => {
     const mainMenu = [
         { label: 'Trang chủ', to: '/' },
         { label: 'Giới thiệu', to: '/about' },
-        { label: 'Sản phẩm', to: '/product-detail' },
+        { label: 'Sản phẩm', to: '/products' },
         { label: 'Tin tức', to: '/news' },
         { label: 'Liên hệ', to: '#' },
     ]
