@@ -2,28 +2,39 @@ import { useState } from "react";
 import { Button } from "primereact/button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faTwitter, faLinkedinIn, faPinterestP } from "@fortawesome/free-brands-svg-icons";
-import bookSelf from "../images/bookself.jpg";
-import bookSelf1 from "../images/bookself1.jpg";
-import bookSelf2 from "../images/bookself2.jpg";
-import bookSelf3 from "../images/bookself3.jpg";
 import Banner from "../components/common/Banner";
-const ProductDetail = () => {
-    const images = [
-        bookSelf,
-        bookSelf1,
-        bookSelf2,
-        bookSelf3,
+import { getProduct } from "../services/catalogService";
+import useRequest from "../hooks/useRequest";
+import { useParams } from "react-router-dom";
+import NotFound from "./NotFound";
+import { useEffect } from "react";
 
-    ];
-    const [activeImage, setActiveImage] = useState(images[0]);
+const loadProduct = (id, _page, signal) => getProduct(id, signal);
+const formatPrice = (value) => `${Math.round(value).toLocaleString('vi-VN')}₫`;
+
+const ProductDetail = ({ id }) => {
+
+    const { data, error, loading, retry } = useRequest(loadProduct, id)
+
+    if (loading) return <p role="status">Đang tải sản phẩm...</p>
+    if (error?.repsonse?.status === 404) return <NotFound />
+
+    const gallery = data ? data.images : [];
+
+    const [activeImage, setActiveImage] = useState({});
+
+    useEffect(() => {
+        setActiveImage(gallery[0])
+    }, [gallery]);
+
     const prevImage = () => {
-        const index = images.indexOf(activeImage);
-        setActiveImage(images[(index - 1 + images.length) % images.length]);
+        const index = gallery.indexOf(activeImage);
+        setActiveImage(gallery[(index - 1 + gallery.length) % gallery.length]);
     };
 
     const nextImage = () => {
-        const index = images.indexOf(activeImage);
-        setActiveImage(images[(index + 1) % images.length]);
+        const index = gallery.indexOf(activeImage);
+        setActiveImage(gallery[(index + 1) % gallery.length]);
     };
     const [quantity, setQuantity] = useState(1);
     const [activeTab, setActiveTab] = useState("description");
@@ -34,14 +45,12 @@ const ProductDetail = () => {
 
                 {/* Top */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-14">
-
                     {/* LEFT */}
                     <div>
-
                         <div className="relative border bg-white">
 
                             <img
-                                src={activeImage}
+                                src={`/src/images/${activeImage?.image_url}`}
                                 alt=""
                                 className="w-full h-[500px] object-contain"
                             />
@@ -73,8 +82,7 @@ const ProductDetail = () => {
 
                         <div className="flex gap-3 mt-4">
 
-                            {images.map((img, index) => (
-
+                            {gallery?.map((img, index) => (
                                 <div
                                     key={index}
                                     onClick={() => setActiveImage(img)}
@@ -85,7 +93,7 @@ const ProductDetail = () => {
                                         }`}
                                 >
                                     <img
-                                        src={img}
+                                        src={`/src/images/${img.image_url}`}
                                         className="w-full h-full object-contain"
                                         alt=""
                                     />
@@ -100,21 +108,19 @@ const ProductDetail = () => {
                     {/* RIGHT */}
 
                     <div className="flex flex-col">
-
-                        {/* Title */}
                         <h1 className="text-[52px] font-bold leading-tight text-black">
-                            Bella 100" Library Bookcase Rack
+                            {data?.name}
                         </h1>
 
                         {/* Price */}
                         <div className="flex items-center gap-4 mt-6">
 
                             <span className="text-gray-400 text-3xl line-through">
-                                1,500,000₫
+                                {formatPrice(data?.original_price)}
                             </span>
 
                             <span className="text-3xl text-black">
-                                1,450,000₫
+                                {formatPrice(data?.price)}
                             </span>
 
                         </div>
@@ -122,25 +128,24 @@ const ProductDetail = () => {
                         {/* Description */}
 
                         <p className="mt-10 text-gray-500 leading-10 text-[26px]">
-                            Bella 100" Library Bookcase Rack là mẫu tủ sách cao cấp với thiết kế cổ điển pha nét hiện đại, sở hữu nhiều ngăn kệ mở, tủ kính và ngăn kéo tiện dụng, giúp lưu trữ và trưng bày sách, đồ trang trí hoặc vật dụng cá nhân một cách gọn gàng.
+                            {data?.description}
                         </p>
                         <div className="mt-14">
-
                             <p className="text-[26px]">
                                 <span className="font-semibold text-black">
                                     Mã:
                                 </span>{" "}
-                                blox-fr-02
+                                {data?.sku}
                             </p>
 
                             <p className="text-[26px] mt-6">
                                 <span className="font-semibold text-black">
                                     Danh mục:
                                 </span>{" "}
-                                Kệ & Tủ sách, Tủ đồ
+                                {data?.categories_name}
                             </p>
-
                         </div>
+
 
                         {/* Share */}
 
@@ -201,23 +206,17 @@ const ProductDetail = () => {
                             >
                                 THÊM VÀO GIỎ HÀNG
                             </Button>
-
                         </div>
-
                     </div>
-
                 </div>
-
-
                 {/* Tabs */}
                 <div className="mt-16">
-
                     <div className="flex gap-6 mb-12">
 
                         <Button
                             onClick={() => setActiveTab("description")}
                             className={`w-44 h-16 border transition
-            ${activeTab === "description"
+                            ${activeTab === "description"
                                     ? "bg-black text-white"
                                     : "bg-white hover:bg-gray-100"
                                 }`}
@@ -228,7 +227,7 @@ const ProductDetail = () => {
                         <Button
                             onClick={() => setActiveTab("info")}
                             className={`w-72 h-16 border transition
-            ${activeTab === "info"
+                            ${activeTab === "info"
                                     ? "bg-black text-white"
                                     : "bg-white hover:bg-gray-100"
                                 }`}
@@ -239,7 +238,7 @@ const ProductDetail = () => {
                         <Button
                             onClick={() => setActiveTab("review")}
                             className={`w-56 h-16 border transition
-            ${activeTab === "review"
+                            ${activeTab === "review"
                                     ? "bg-black text-white"
                                     : "bg-white hover:bg-gray-100"
                                 }`}
@@ -260,9 +259,7 @@ const ProductDetail = () => {
                             </h1>
 
                             <p className="text-gray-500 leading-10 text-xl">
-                                Bella 100" Library Bookcase Rack là mẫu tủ sách cao cấp với thiết kế cổ điển pha nét hiện đại, sở hữu nhiều ngăn kệ mở, tủ kính và ngăn kéo tiện dụng,
-                                giúp lưu trữ và trưng bày sách, đồ trang trí hoặc vật dụng cá nhân một cách gọn gàng. Bề mặt hoàn thiện tông xám giả cổ cùng tay nắm kim loại mang đến vẻ đẹp sang trọng,
-                                tinh tế, phù hợp cho phòng khách, phòng làm việc hoặc thư viện gia đình.
+                                {data?.description}
                             </p>
 
                         </div>
@@ -284,15 +281,12 @@ const ProductDetail = () => {
                                 <tbody>
 
                                     <tr className="border-b">
-
                                         <td className="w-48 p-5 font-semibold">
-                                            Màu sắc
+                                            Chất liệu
                                         </td>
-
                                         <td className="p-5 text-gray-500">
-                                            Xám
+                                            {data.material}
                                         </td>
-
                                     </tr>
 
                                 </tbody>
@@ -384,5 +378,11 @@ const ProductDetail = () => {
     );
 }
 
-export default ProductDetail;
+const ProductDetailsPage = () => {
+    const { id } = useParams();
+
+    return id ? <ProductDetail key={id} id={id} /> : <NotFound />
+}
+
+export default ProductDetailsPage;
 

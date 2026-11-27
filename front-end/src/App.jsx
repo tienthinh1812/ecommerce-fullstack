@@ -19,7 +19,7 @@ const App = () => {
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="news" element={<News />} />
-          <Route path="product-detail" element={<ProductDetail />} />
+          <Route path="products/:id" element={<ProductDetail />} />
 
           <Route element={<GuestOnly />}>
             <Route path="login" element={<Login />} />

@@ -5,6 +5,8 @@ import { faHeadphones, faLock, faTruckFast, faWallet } from "@fortawesome/free-s
 import SectionTitle from "./SectionTitle";
 import ProductCard from "../../components/common/ProductCard";
 import SaleBlock from "./SaleBlock";
+import { listProducts } from "../../services/catalogService";
+import useRequest from "../../hooks/useRequest";
 
 import imageLamp from '../../images/lamp.png'
 import imageBookCase from '../../images/bookscase.png'
@@ -12,23 +14,27 @@ import imageSaleBlock from "../../images/sale-block.jpg"
 import imageSaleBlock2 from "../../images/sale-block2.jpg"
 import BlockCard from "./BlockCard";
 
+const loadPage = (_id, page, signal) => listProducts(page, signal);
+
 const Home = () => {
-    const products = [
-        {
-            id: '1',
-            name: 'Amelia Table Lamp With Box',
-            price: 650000,
-            discount: 15,
-            image: imageLamp
-        },
-        {
-            id: '2',
-            name: 'Bella 100″ Library Bookcase Rack',
-            price: 1450000,
-            discount: 3,
-            image: imageBookCase
-        },
-    ]
+    const { data, error, loadding, retry } = useRequest(loadPage, null, 1)
+    
+    // const products = [
+    //     {
+    //         id: '1',
+    //         name: 'Amelia Table Lamp With Box',
+    //         price: 650000,
+    //         discount: 15,
+    //         image: imageLamp
+    //     },
+    //     {
+    //         id: '2',
+    //         name: 'Bella 100″ Library Bookcase Rack',
+    //         price: 1450000,
+    //         discount: 3,
+    //         image: imageBookCase
+    //     },
+    // ]
 
     const saleBlock = [
         {
@@ -97,13 +103,16 @@ const Home = () => {
             <div className="container">
                 <SectionTitle>Bàn ghế hiện đại</SectionTitle>
 
-                <div className="grid md:grid-cols-4 xs:grid-cols-2 gap-6">
+                {data && data.data.length > 0 && (
+                    <div className="grid md:grid-cols-4 xs:grid-cols-2 gap-6">
                     {
-                        products.map(p => (
+                        data.data.map(p => (
                             <ProductCard product={p} key={p.id} />
                         ))
                     }
-                </div>
+                    </div>
+                )}
+                
             </div>
 
             {/* Sale block */}
