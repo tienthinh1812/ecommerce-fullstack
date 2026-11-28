@@ -4,9 +4,9 @@ const publicProduct = async (db, id) => {
     return rows[0];
 };
 const list = async (db, productId, page, limit) => {
-    const [stats] = await db.execute(`SELECT COUNT(*) AS count, COALEASE(AVG(rating), 0) as average FROM reviews
-        WHERE product_id = ? AND status = 'VISIBLE'`, [productId]);
-    const [rows] = await db.execute(`SELECT id, rating, title, content, created_at, updated_at FROM reviews WHERE product_id = ? AND status = 'VISIBLE'
+    const [stats] = await db.execute(`SELECT COUNT(*) AS count, COALESCE(AVG(rating), 0) as average FROM reviews
+        WHERE products_id = ? AND status = 'VISIBLE'`, [productId]);
+    const [rows] = await db.execute(`SELECT id, rating, title, content, created_at, updated_at FROM reviews WHERE products_id = ? AND status = 'VISIBLE'
         ORDER BY id DESC LIMIT ? OFFSET ?`, [productId, String(limit + 1), String((page - 1) * limit)]);
     return {
         items: rows.slice(0, limit),
@@ -15,7 +15,7 @@ const list = async (db, productId, page, limit) => {
     };
 };
 const purchase = async (db, itemId, userId, productId) => {
-    const [rows] = await db.execute(`SELECT oi.id, o.order_status 
+    const [rows] = await db.execute(`SELECT oi.id, o.status AS order_status 
     FROM orders_items oi JOIN orders o ON o.id = oi.order_id 
     WHERE oi.id = ? AND o.user_id = ? AND oi.product_id = ? FOR UPDATE`, [itemId, userId, productId]);
     return rows[0];

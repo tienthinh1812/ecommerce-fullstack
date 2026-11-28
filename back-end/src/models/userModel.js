@@ -25,7 +25,7 @@ const createCustomer = async (data, hash) => {
 };
 const updateProfile = async (id, data) => {
     await pool.execute(
-        `UPDATE users SET full_name = ?, phone = ?, WHERE id = ?`, [data.full_name, data.phone, id]
+        `UPDATE users SET full_name = ?, phone = ? WHERE id = ?`, [data.full_name, data.phone, id]
     );
     return findById(id);
 };

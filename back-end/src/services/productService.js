@@ -4,7 +4,7 @@ const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
 
 const save = async (data, id = null) => {
-  withTransaction(async (db) => {
+  return withTransaction(async (db) => {
     if (id !== null && !(await products.lock(id, db))) {
       fail(404, "Không tìm thấy sản phẩm");
     }
@@ -19,10 +19,10 @@ const save = async (data, id = null) => {
 };
 
 const changeStatus = async (id, value) => {
-  withTransaction(async (db) => {
+  return withTransaction(async (db) => {
     if (!(await products.lock(id, db))) fail(404, "Không tìm thấy sản phẩm");
     await products.setStatus(id, value, db);
-    return products.find(id, value, db);
+    return products.find(id, true, db);
   });
 };
 

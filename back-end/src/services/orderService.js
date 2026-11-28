@@ -7,7 +7,6 @@ const payments = require("../models/paymentModel");
 const { unavailable } = require("./cartService");
 const { fail } = require("../utils/catalogHelpers");
 const { cents, money } = require("../utils/orderMoney");
-const { log } = require("console");
 
 const create = (userId, body) => withTransaction(async (db) => {
     const rows = await cart.allItems(db, userId);
@@ -44,7 +43,12 @@ const create = (userId, body) => withTransaction(async (db) => {
     const code = `ORD-${randomUUID()}`;
     const status = "pending";
 
-    const id = await orders.insert(db, userId, body, totals, code, status);
+    const orderBody = {
+        ...body,
+        shipping_method_id: shipping.id,
+        payment_method_id: payment.id,
+    };
+    const id = await orders.insert(db, userId, orderBody, totals, code, status);
 
     for (const line of lines) {
         await orders.addItem(db, id, line.product, line.quantity, line.lineTotal);
@@ -52,7 +56,7 @@ const create = (userId, body) => withTransaction(async (db) => {
     await payments.insert(
         db,
         { id, total_amount: totals.total_amount },
-        body.payment_method,
+        payment,
         null,
         "pending"
     );

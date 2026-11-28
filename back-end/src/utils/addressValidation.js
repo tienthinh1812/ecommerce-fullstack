@@ -39,7 +39,11 @@ const bodyAddress = (body) => {
         district: text(body.district, 50, "district"),
         ward: text(body.ward, 50, "ward"),
         street_address: text(body.street_address, 100, "street_address"),
-        is_default: integer(body.is_default, "is_default")
+        is_default: (() => {
+            const value = integer(body.is_default, "is_default");
+            if (value !== 0 && value !== 1) fail(400, "is_default chỉ nhận 0 hoặc 1");
+            return value;
+        })()
     }
 }
 

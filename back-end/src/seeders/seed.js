@@ -56,7 +56,7 @@ const seed = async () => {
         process.exitCode = 1;
     } finally {
         if (connection) connection.release();
-        await pool.end
+        await pool.end();
     }
 }
 seed();

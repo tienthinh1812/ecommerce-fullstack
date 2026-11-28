@@ -8,7 +8,7 @@ const list = (productId, page, limit) => withTransaction(async (db) => {
 const create = (userId, productId, body) => withTransaction(async (db) => {
     const item = await model.purchase(db, body.orders_items_id, userId, productId);
     if (!item) fail(404, "Không tìm thấy dòng mua hàng của bạn");
-    if (item.order_status !== "COMPLETED") fail(409, "Đơn chưa hoàn tất");
+    if (String(item.order_status).toLowerCase() !== "completed") fail(409, "Đơn chưa hoàn tất");
     if (await model.existing(db, item.id)) fail(409, "Dòng mua hàng đã có đánh giá");
     return model.insert(db, userId, productId, body);
 });
@@ -30,7 +30,7 @@ const remove = (id, userId) => withTransaction(async (db) => {
 const moderate = (id, status, reason) => withTransaction(async (db) => {
     if (!await model.lock(db, id)) fail(404, "Không tìm thấy đánh giá");
     await model.moderate(db, id, status, reason);
-    return (id, status);
+    return { id, status };
 });
 const management = (page, limit) => withTransaction((db) => model.management(db, page, limit));
 module.exports = {

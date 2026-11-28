@@ -33,7 +33,7 @@ const review = (body, creating = false) => {
     if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
         fail(400, "Rating là số nguyên từ 1 đến 5");
     }
-    if (creating && typeof body.orders.items_id !== "number") {
+    if (creating && typeof body.orders_items_id !== "number") {
         fail(400, "order_item_id trong JSON phải là number");
     }
     return {

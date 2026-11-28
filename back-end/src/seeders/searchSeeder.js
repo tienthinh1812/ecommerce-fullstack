@@ -52,7 +52,7 @@ const samples = [
     ["B5-OFFICE-03", "B5 Kệ sách", "b5-phong-lam-viec",
         "3000000.00", "2700000.00", 5, "INACTIVE"],
     ["B5-OFFICE-04", "B5 Tủ hồ sơ", "b5-phong-lam-viec",
-        "5000000.00", "4500000.00", 2, "DISCONTINUED"],
+        "5000000.00", "4500000.00", 2, "INACTIVE"],
     // Sản phẩm thuộc danh mục ẩn
     ["B5-HIDDENCAT-01", "B5 Bàn gỗ trang trí",
         "b5-danh-muc-an", "2000000.00", "1800000.00", 1, "ACTIVE"]
@@ -127,13 +127,6 @@ const seedSearch = async () => {
                     data.images,
                     db
                 );
-                // Gán created_at cố định để kiểm tra sắp xếp newest
-                const day = String(index + 1).padStart(2, "0");
-                await db.execute(
-                    "UPDATE products SET created_at = ? WHERE id = ?",
-                    [`2026-01-${day} 10:00:00`, id]
-                );
-
                 created.products += 1;
             }
             return created;

@@ -34,7 +34,7 @@ const create = async (req, res) => {
 
 const update = async (req, res) => {
   const id = parseId(req.params.id);
-  const item = await product.find(parseId(id));
+  const item = await product.find(id, true);
   if (!item) fail(404, "Không tìm thấy sản phẩm");
   const data = await service.save(productBody(req.body), id);
   res.json({ success: true, data });
@@ -42,14 +42,14 @@ const update = async (req, res) => {
 
 const changeStatus = async (req, res) => {
   const id = parseId(req.params.id);
-  const item = await product.find(parseId(id));
+  const item = await product.find(id, true);
   if (!item) fail(404, "Không tìm thấy sản phẩm");
   const data = await service.changeStatus(id, statusBody(req.body));
   res.json({ success: true, data });
 };
 
 const remove = async (req, res) => {
-  await service.changeStatus(parseId(req.params.id), "DISCONTINUED");
+  await service.changeStatus(parseId(req.params.id), "inactive");
   res.json({ success: true, message: "Đã ngừng kinh doanh sản phẩm" });
 };
 const filterProducts = async (req, res) => {
