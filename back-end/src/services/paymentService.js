@@ -14,7 +14,7 @@ const isMethod = (payment, name) =>
     String(payment?.method || "").toUpperCase() === name;
 
 const ownOrder = async (db, id, userId) => {
-    const order = await orders.lock(db, id);
+    const order = await model.lock(db, id);
     if (!order || order.user_id !== userId) fail(404, "Không tìm thấy đơn của bạn");
     return order;
 };
@@ -52,7 +52,11 @@ const create = (id, userId) =>
             await payments.assignCode(db, existing.id, code);
             return { ...existing, transaction_code: code };
         }
-        return payments.insert(db, order, "SIMULATED", code, "pending");
+        const method = await db.execute(
+            `SELECT id, code, name FROM payment_methods WHERE code = 'SIMULATED' AND status = 'ACTIVE'`,
+        );
+        if (!method[0][0]) fail(409, "Phương thức thanh toán không còn khả dụng");
+        return payments.insert(db, order, method[0][0], code, "pending");
     });
 
 const simulate = (id, code, status, actorId) =>
@@ -61,7 +65,7 @@ const simulate = (id, code, status, actorId) =>
         const result = String(status).toLowerCase();
         if (!["success", "failed"].includes(result)) fail(400, "Trạng thái không hợp lệ");
 
-        const order = await orders.lock(db, id);
+        const order = await model.lock(db, id);
         if (!order) fail(404, "Không tìm thấy đơn hàng");
         const attempt = await payments.lock(db, id, code);
         if (!attempt) fail(404, "Không tìm thấy giao dịch của đơn");
@@ -77,14 +81,14 @@ const simulate = (id, code, status, actorId) =>
         await payments.result(db, attempt.id, result);
         if (result === "success") {
             // order stays "pending" (= waiting for manager to confirm); log it for audit
-            await orders.history(db, order, order.status, actorId, "Thanh toán mô phỏng thành công");
+            await model.history(db, order, order.status, actorId, "Thanh toán mô phỏng thành công");
         }
         return { id: attempt.id, status: result };
     });
 
 const collectCod = (id) =>
     withTransaction(async (db) => {
-        const order = await orders.lock(db, id);
+        const order = await model.lock(db, id);
         if (!order) fail(404, "Không tìm thấy đơn hàng");
 
         const [latest] = await payments.attempts(db, id);
@@ -99,7 +103,11 @@ const collectCod = (id) =>
             await payments.result(db, existing.id, "success");
             if (!existing.transaction_code) await payments.assignCode(db, existing.id, `COD-${id}`);
         } else {
-            await payments.insert(db, order, "COD", `COD-${id}`, "success");
+            const [methodRows] = await db.execute(
+                `SELECT id, code, name FROM payment_methods WHERE code = 'COD' AND status = 'ACTIVE'`,
+            );
+            if (!methodRows[0]) fail(409, "Phương thức COD không còn khả dụng");
+            await payments.insert(db, order, methodRows[0], `COD-${id}`, "success");
         }
         return { id, payment_status: "success" };
     });

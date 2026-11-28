@@ -1,14 +1,13 @@
 const pool = require("../config/database");
-const { add } = require("../controllers/addressController");
 
 const insert = async (db, userId, body, totals, code, status) => {
     const [result] = await db.execute(
         `INSERT INTO orders
        (order_code, user_id, address_id, subtotal, shipping_fee,
-        discount_amount, total_amount, status)
-     VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
+        discount_amount, total_amount, status, shipping_method_id, payment_method_id)
+     VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`,
         [code, userId, body.address_id, totals.subtotal,
-            totals.shipping_fee, totals.total_amount, status]
+            totals.shipping_fee, totals.total_amount, status, body.shipping_method_id, body.payment_method_id]
     );
     return result.insertId;
 };
@@ -62,8 +61,8 @@ const list = async (userId, page, limit) => {
 
 const detail = async (db, userId, id) => {
     const [rows] = await db.execute(`SELECT o.id, o.order_code, a.recipient_name, a.phone,
-        a.province, a.district, a.ward, a.street_address, o.shipping_method_id, o.payment_method_id, subtotal, shipping_fee,
-        discount_amount, total_amount, status, status, created_at
+        a.province, a.district, a.ward, a.street_address, o.shipping_method_id, o.payment_method_id,
+        o.subtotal, o.shipping_fee, o.discount_amount, o.total_amount, o.status AS order_status, o.created_at
         FROM orders o 
         JOIN addresses a ON o.address_id = a.id
         WHERE o.id = ? AND o.user_id = ?`, [id, userId]);

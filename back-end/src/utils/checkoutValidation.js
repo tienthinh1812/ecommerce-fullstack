@@ -17,11 +17,14 @@ const quantity = value => {
     return value;
 }
 const text = (value, max, field) => {
-    if (typeof value !== "string" || !value.trim() || [...value.trim().length > max]) fail(400, `${field} không hợp lệ`);
+    if (typeof value !== "string" || !value.trim() || [...value.trim()].length > max) {
+        fail(400, `${field} không hợp lệ`);
+    }
     return value.trim();
 }
 const cartBody = (body, adding = false) => {
-    object(body, adding = ["product_id", "quantity"]);
+    const fields = adding ? ["product_id", "quantity"] : ["quantity"];
+    object(body, fields);
     return {
         quantity: quantity(body.quantity),
         ...(adding ? { product_id: idNumber(body.product_id) } : {})

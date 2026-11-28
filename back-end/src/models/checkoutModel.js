@@ -10,7 +10,14 @@ const listShipping = async () => {
     );
     return rows;
 };
-const listPayments = async () => paymentMethods.active();
+const listPayments = async () => {
+    const [rows] = await pool.execute(
+        `SELECT id, code, name FROM payment_methods
+         WHERE status = 'ACTIVE' AND code IN ('COD', 'SIMULATED')
+         ORDER BY id`
+    );
+    return rows.filter((method) => method.code !== 'SIMULATED' || paymentMethods.mockOn());
+};
 
 const lockShipping = async (db, id) => {
     const [rows] = await db.execute(
@@ -21,8 +28,15 @@ const lockShipping = async (db, id) => {
     return rows[0];
 };
 
-const lockPayment = async (db, code) =>
-    paymentMethods.active().find((m) => m.code === code);
+const lockPayment = async (db, code) => {
+    if (!paymentMethods.supported(code) || (code === 'SIMULATED' && !paymentMethods.mockOn())) return null;
+    const [rows] = await db.execute(
+        `SELECT id, code, name FROM payment_methods
+         WHERE code = ? AND status = 'ACTIVE' FOR UPDATE`,
+        [code]
+    );
+    return rows[0] || null;
+};
 
 const findAddress = async (db, userId, addressId) => {
     const [rows] = await db.execute(

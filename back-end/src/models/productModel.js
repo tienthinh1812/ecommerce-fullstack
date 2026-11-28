@@ -3,14 +3,16 @@ const publicWhere = `p.status = 'ACTIVE' AND c.status = 'ACTIVE'`;
 const list = async (management = false) => {
   const where = management ? "" : `WHERE ${publicWhere}`;
   const [rows] = await pool.execute(
-    `SELECT p.id, p.categories_id, p.name, c.name, p.slug, p.sku,
-        p.description, p.price, p.original_price, p.material, p.stock_quantity, p.status, i.image_url
+    `SELECT p.id, p.categories_id, p.name, c.name AS category_name, p.slug, p.sku,
+        p.description, p.price, p.original_price, p.material, p.stock_quantity, p.status,
+        (SELECT i.image_url FROM product_images i
+         WHERE i.product_id = p.id
+         ORDER BY i.is_primary DESC, i.sort_order ASC, i.id ASC LIMIT 1) AS image_url
         FROM products p
-        JOIN categories c ON c.id = p.categories_id
-        JOIN product_images i ON p.id = i.product_id ${where} 
+        JOIN categories c ON c.id = p.categories_id ${where}
         ORDER BY p.id DESC`,
   );
-  return [rows];
+  return rows;
 };
 
 const find = async (id, management = false, db = pool) => {

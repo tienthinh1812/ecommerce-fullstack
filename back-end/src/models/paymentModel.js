@@ -24,13 +24,14 @@ const pending = async (db, orderId) => {
 
 const insert = async (db, order, method, code, status) => {
     const [result] = await db.execute(
-        `INSERT INTO payments (order_id, method, transaction_code, amount, status, paid_at)
-     VALUES (?, ?, ?, ?, ?, IF(? = 'success', NOW(), NULL))`,
-        [order.id, method, code, order.total_amount, status, status]
+        `INSERT INTO payments (order_id, method, transaction_code, amount, status, paid_at, payment_method_id)
+     VALUES (?, ?, ?, ?, ?, IF(? = 'success', NOW(), NULL), ?)`,
+        [order.id, method.code, code, order.total_amount, status, status, method.id]
     );
     return {
         id: result.insertId,
-        method,
+        method: method.code,
+        payment_method_id: method.id,
         transaction_code: code,
         amount: order.total_amount,
         status,

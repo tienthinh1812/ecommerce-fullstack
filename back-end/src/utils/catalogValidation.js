@@ -65,7 +65,7 @@ const categoryBody = (body) => {
   return {
     name: text(body.name, 100, "name"),
     slug: slug(body.slug, 150),
-    status: status(body.status, ["ACTIVE", "INACTIVE"]),
+    status: status(String(body.status).toLowerCase(), ["active", "inactive", "pending"]),
   };
 };
 const productBody = (body) => {
@@ -87,10 +87,7 @@ const productBody = (body) => {
     "name",
     "slug",
     "sku",
-    "description",
     "price",
-    "original_price",
-    "material",
     "stock_quantity",
     "status",
     "images",
@@ -103,28 +100,30 @@ const productBody = (body) => {
   }
   const images = body.images.map((item) => url(item, "images"));
   if (new Set(images).size !== images.length) fail(400, "URL ảnh bị trùng");
-  const original = money(body.original_price, "original_price");
+  const original = body.original_price == null || body.original_price === ""
+    ? null
+    : money(body.original_price, "original_price");
   const sale = money(body.price, "price");
-  if (Number(sale) > Number(original)) {
+  if (original !== null && Number(sale) > Number(original)) {
     fail(400, "Giá bán không được lớn hơn giá gốc");
   }
   return {
     categories_id: parseId(body.categories_id),
     sku: text(body.sku, 50, "sku"),
-    name: text(body.name, 255, "name"),
-    slug: slug(body.slug, 255),
+    name: text(body.name, 200, "name"),
+    slug: slug(body.slug, 220),
     description: text(body.description, 500, "description", true),
     price: sale,
     original_price: original,
-    material: text(body.material, 255),
+    material: text(body.material, 100, "material", true),
     stock_quantity: integer(body.stock_quantity, "stock_quantity"),
-    status: status(body.status, ["ACTIVE", "INACTIVE", "DISCONTINUED"]),
+    status: status(String(body.status).toLowerCase(), ["active", "inactive", "out_of_stock"]),
     images,
   };
 };
 const statusBody = (body) => {
   object(body, ["status"], ["status"]);
-  return status(body.status, ["ACTIVE", "INACTIVE", "DISCONTINUED"]);
+  return status(String(body.status).toLowerCase(), ["active", "inactive", "out_of_stock"]);
 };
 module.exports = {
   categoryBody,
