@@ -1,43 +1,97 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "primereact/button";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faTwitter, faLinkedinIn, faPinterestP } from "@fortawesome/free-brands-svg-icons";
+import { Link, useParams } from "react-router-dom";
 import Banner from "../components/common/Banner";
+import RequestError from "../components/common/RequestError";
 import { getProduct } from "../services/catalogService";
+import { addToCart } from "../services/cartService";
+import { authError } from "../services/authService";
+import { useAuth } from "../contexts/AuthContext";
 import useRequest from "../hooks/useRequest";
-import { useParams } from "react-router-dom";
 import NotFound from "./NotFound";
-import { useEffect } from "react";
 
 const loadProduct = (id, _page, signal) => getProduct(id, signal);
-const formatPrice = (value) => `${Math.round(value).toLocaleString('vi-VN')}₫`;
+const formatPrice = (value) => `${Math.round(Number(value)).toLocaleString('vi-VN')}₫`;
+const storageKey = "greenshop.accessToken";
 
 const ProductDetail = ({ id }) => {
+    const { user, signOut } = useAuth();
+    const { data, error, loading, retry } = useRequest(loadProduct, id);
 
-    const { data, error, loading, retry } = useRequest(loadProduct, id)
-
-    if (loading) return <p role="status">Đang tải sản phẩm...</p>
-    if (error?.repsonse?.status === 404) return <NotFound />
-
-    const gallery = data ? data.images : [];
-
-    const [activeImage, setActiveImage] = useState({});
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [quantity, setQuantity] = useState(1);
+    const [activeTab, setActiveTab] = useState("description");
+    const [adding, setAdding] = useState(false);
+    const [notice, setNotice] = useState(null);
+    const sending = useRef(false);
+    const mounted = useRef(false);
 
     useEffect(() => {
-        setActiveImage(gallery[0])
-    }, [gallery]);
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
+    if (loading) return <p role="status" className="container py-10">Đang tải sản phẩm...</p>;
+    if (error?.response?.status === 404) return <NotFound />;
+    if (error) {
+        return (
+            <>
+                <Banner title="Chi tiết sản phẩm" />
+                <div className="container py-10"><RequestError retry={retry} /></div>
+            </>
+        );
+    }
+
+    const gallery = data.images ?? [];
+    const activeImage = gallery[activeIndex] ?? gallery[0];
+    const soldOut = data.status === "out_of_stock" || data.stock_quantity <= 0;
 
     const prevImage = () => {
-        const index = gallery.indexOf(activeImage);
-        setActiveImage(gallery[(index - 1 + gallery.length) % gallery.length]);
+        if (gallery.length) setActiveIndex((activeIndex - 1 + gallery.length) % gallery.length);
     };
 
     const nextImage = () => {
-        const index = gallery.indexOf(activeImage);
-        setActiveImage(gallery[(index + 1) % gallery.length]);
+        if (gallery.length) setActiveIndex((activeIndex + 1) % gallery.length);
     };
-    const [quantity, setQuantity] = useState(1);
-    const [activeTab, setActiveTab] = useState("description");
+
+    const addItem = async () => {
+        if (sending.current) return;
+        const token = sessionStorage.getItem(storageKey);
+        if (!user || !token) {
+            setNotice({ type: "error", text: "Hãy đăng nhập bằng tài khoản khách hàng để thêm vào giỏ." });
+            return;
+        }
+        if (user.role !== "CUSTOMER") {
+            setNotice({ type: "error", text: "Chỉ tài khoản khách hàng mới dùng được giỏ hàng." });
+            return;
+        }
+        sending.current = true;
+        setAdding(true);
+        setNotice(null);
+        const current = () => mounted.current && sessionStorage.getItem(storageKey) === token;
+        try {
+            await addToCart(data.id, quantity, token);
+            if (current()) setNotice({ type: "ok", text: "Đã thêm vào giỏ hàng." });
+        } catch (failure) {
+            if (!current()) return;
+            if (failure.response?.status === 401) {
+                signOut();
+                return;
+            }
+            setNotice({
+                type: "error",
+                text: !failure.response || failure.response.status >= 500
+                    ? "Chưa xác nhận được kết quả. Hãy mở giỏ hàng để kiểm tra trước khi thử lại."
+                    : authError(failure)
+            });
+        } finally {
+            sending.current = false;
+            if (mounted.current) setAdding(false);
+        }
+    };
+
     return (
         <>
             <Banner title="Chi tiết sản phẩm" />
@@ -50,7 +104,7 @@ const ProductDetail = ({ id }) => {
                         <div className="relative border bg-white">
 
                             <img
-                                src={`/src/images/${activeImage?.image_url}`}
+                                src={`/src/images/${activeImage?.image_url ?? ""}`}
                                 alt=""
                                 className="w-full h-[500px] object-contain"
                             />
@@ -85,7 +139,7 @@ const ProductDetail = ({ id }) => {
                             {gallery?.map((img, index) => (
                                 <div
                                     key={index}
-                                    onClick={() => setActiveImage(img)}
+                                    onClick={() => setActiveIndex(index)}
                                     className={`cursor-pointer border p-2 w-24 h-24 flex items-center justify-center
                                         ${activeImage === img
                                             ? "border-black"
@@ -109,18 +163,18 @@ const ProductDetail = ({ id }) => {
 
                     <div className="flex flex-col">
                         <h1 className="text-[52px] font-bold leading-tight text-black">
-                            {data?.name}
+                            {data.name}
                         </h1>
 
                         {/* Price */}
                         <div className="flex items-center gap-4 mt-6">
 
                             <span className="text-gray-400 text-3xl line-through">
-                                {formatPrice(data?.original_price)}
+                                {formatPrice(data.original_price)}
                             </span>
 
                             <span className="text-3xl text-black">
-                                {formatPrice(data?.price)}
+                                {formatPrice(data.price)}
                             </span>
 
                         </div>
@@ -197,16 +251,37 @@ const ProductDetail = ({ id }) => {
                             </div>
 
                             <Button
+                                type="button"
+                                onClick={addItem}
+                                disabled={adding || soldOut}
                                 className="bg-black text-white
                                 uppercase font-bold
                                 px-14
                                 h-16
                                 hover:bg-gray-400
-                                transition"
+                                transition
+                                disabled:opacity-50"
                             >
-                                THÊM VÀO GIỎ HÀNG
+                                {soldOut ? "HẾT HÀNG" : adding ? "ĐANG THÊM..." : "THÊM VÀO GIỎ HÀNG"}
                             </Button>
                         </div>
+                        {notice && (
+                            <p role={notice.type === "error" ? "alert" : "status"}
+                                className={`mt-4 ${notice.type === "error" ? "text-red-600" : "text-green-700"}`}>
+                                {notice.text}{" "}
+                                {notice.type === "ok" && (
+                                    <Link to="/cart" className="underline underline-offset-4 hover:text-red-500">
+                                        Xem giỏ hàng
+                                    </Link>
+                                )}
+                                {notice.type === "error" && !user && (
+                                    <Link to="/login" state={{ returnTo: `/products/${data.id}` }}
+                                        className="underline underline-offset-4 hover:text-red-500">
+                                        Đăng nhập
+                                    </Link>
+                                )}
+                            </p>
+                        )}
                     </div>
                 </div>
                 {/* Tabs */}
@@ -285,7 +360,7 @@ const ProductDetail = ({ id }) => {
                                             Chất liệu
                                         </td>
                                         <td className="p-5 text-gray-500">
-                                            {data.material}
+                                            {data.material ?? "—"}
                                         </td>
                                     </tr>
 
@@ -315,7 +390,7 @@ const ProductDetail = ({ id }) => {
                                 Hãy là người đầu tiên nhận xét
                                 <strong>
                                     {" "}
-                                    "Bella 100'' Library Bookcase Rack"
+                                    "{data.name}"
                                 </strong>
                             </p>
 
