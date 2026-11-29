@@ -40,6 +40,7 @@ const search = async (db, query) => {
     JOIN categories c ON c.id = p.categories_id`;
     const orderBy = SORTS[query.sort];
 
+
     const [counts] = await db.execute(
         `SELECT COUNT(*) AS total ${from} WHERE ${where}`, params
     );

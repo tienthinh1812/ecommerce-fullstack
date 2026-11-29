@@ -8,8 +8,6 @@ import SaleBlock from "./SaleBlock";
 import { listProducts } from "../../services/catalogService";
 import useRequest from "../../hooks/useRequest";
 
-import imageLamp from '../../images/lamp.png'
-import imageBookCase from '../../images/bookscase.png'
 import imageSaleBlock from "../../images/sale-block.jpg"
 import imageSaleBlock2 from "../../images/sale-block2.jpg"
 import BlockCard from "./BlockCard";
@@ -18,7 +16,7 @@ const loadPage = (_id, page, signal) => listProducts(page, signal);
 
 const Home = () => {
     const { data, error, loadding, retry } = useRequest(loadPage, null, 1)
-    
+
     // const products = [
     //     {
     //         id: '1',
@@ -105,14 +103,14 @@ const Home = () => {
 
                 {data && data.data.length > 0 && (
                     <div className="grid md:grid-cols-4 xs:grid-cols-2 gap-6">
-                    {
-                        data.data.map(p => (
-                            <ProductCard product={p} key={p.id} />
-                        ))
-                    }
+                        {
+                            data.data.map((p, index) => (
+                                index < 8 && <ProductCard product={p} key={p.id} />
+                            ))
+                        }
                     </div>
                 )}
-                
+
             </div>
 
             {/* Sale block */}

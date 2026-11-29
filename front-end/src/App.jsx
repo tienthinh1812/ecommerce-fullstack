@@ -10,6 +10,7 @@ import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Placeholder from "./pages/Placeholder";
 import { GuestOnly, RequireAuth } from "./routes/AuthGuards";
+import Products from "./pages/Products";
 const App = () => {
 
   return (
@@ -17,6 +18,7 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="products" element={<Products />} />
           <Route path="about" element={<About />} />
           <Route path="news" element={<News />} />
           <Route path="products/:id" element={<ProductDetail />} />

@@ -2,7 +2,7 @@ import api from "./api"
 
 const listProducts = async (page, signal) => {
     const response = await api.get("/products", {
-        params: { page, limit: 8 }, signal
+        params: { page, limit: 9 }, signal
     })
     return response.data;
 }

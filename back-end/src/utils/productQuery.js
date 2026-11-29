@@ -5,7 +5,7 @@ const fail = (statusCode, message) => {
 };
 
 const SORTS = Object.freeze({
-    newest: "p.id DESC",
+    newest: "p.id",
     price_asc: "p.price ASC, p.id ASC",
     price_desc: "p.price DESC, p.id ASC",
     name_asc: "p.name ASC, p.id ASC",
