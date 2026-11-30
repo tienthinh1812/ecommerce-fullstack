@@ -2,18 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { getCart } from "../services/cartService";
 import { authError } from "../services/authService";
+import { useCartCount } from "../contexts/CartCountContext";
 import useRequest from "./useRequest";
 
 const storageKey = "greenshop.accessToken";
 
 const useCart = () => {
     const { signOut } = useAuth();
+    const { setCount } = useCartCount();
     const token = sessionStorage.getItem(storageKey);
     const request = useRequest(getCart, token);
     const sending = useRef(false);
     const active = useRef(false);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
+
+    const items = request.data?.items;
+    useEffect(() => {
+        if (items) setCount(items.length);
+    }, [items, setCount]);
 
     useEffect(() => {
         active.current = true;

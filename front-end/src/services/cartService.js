@@ -10,7 +10,8 @@ const getCart = async (token, _page, signal) => {
 };
 
 const addToCart = async (productId, quantity, token) => {
-    await api.post("/cart", { product_id: productId, quantity }, config(token));
+    const response = await api.post("/cart", { product_id: productId, quantity }, config(token));
+    return response.data.data;
 };
 
 const updateCartItem = async (id, quantity, token) => {

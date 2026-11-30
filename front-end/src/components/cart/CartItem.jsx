@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { priceText } from "../../utils/priceText";
+import SafeImage from "../common/SafeImage";
 import { updateCartItem, removeCartItem } from "../../services/cartService";
 
 const CartItem = ({ item, busy, mutate }) => {
@@ -20,10 +21,7 @@ const CartItem = ({ item, busy, mutate }) => {
     return (
         <article className="grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-4 sm:gap-6 py-6 border-b border-gray-300 wrap-anywhere">
             <div className="aspect-4/3 bg-gray-100 flex items-center justify-center">
-                {item.thumbnail && (
-                    <img src={`/src/images/${item.thumbnail}`} alt={item.name}
-                        className="w-full h-full object-contain" />
-                )}
+                <SafeImage value={item.thumbnail} alt={item.name} className="w-full h-full object-contain" />
             </div>
             <div>
                 <h2 className="text-lg font-semibold">
