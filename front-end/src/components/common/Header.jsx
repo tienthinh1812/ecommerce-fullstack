@@ -3,9 +3,11 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { useCartCount } from "../../contexts/CartCountContext";
 
 const Header = () => {
     const { user, signOut } = useAuth();
+    const { count: cartCount } = useCartCount();
 
     const [focused, setFocused] = useState(false);
 
@@ -162,9 +164,9 @@ const Header = () => {
                                 </Link>
                             </div>
                             <div>
-                                <Link to="/cart" className="relative xl:block xs:hidden">
+                                <Link to="/cart" aria-label={`Giỏ hàng, ${cartCount} sản phẩm`} className="relative xl:block xs:hidden">
                                     <FontAwesomeIcon icon={faBagShopping} />
-                                    <span className="absolute text-center text-white text-[10px] bg-black rounded-full h-[14px] w-[14px]  top-[-0.5rem] left-[50%]">0</span>
+                                    <span className="absolute text-center text-white text-[10px] bg-black rounded-full h-[14px] min-w-[14px] px-0.5 leading-[14px] top-[-0.5rem] left-[50%]">{cartCount > 99 ? "99+" : cartCount}</span>
                                 </Link>
                             </div>
                         </div>

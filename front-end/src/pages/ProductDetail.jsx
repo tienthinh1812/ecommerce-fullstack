@@ -1,382 +1,298 @@
-import { useState } from "react";
-import { Button } from "primereact/button";
+import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faTwitter, faLinkedinIn, faPinterestP } from "@fortawesome/free-brands-svg-icons";
+import { faChevronLeft, faChevronRight, faMinus, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { Link, useParams } from "react-router-dom";
 import Banner from "../components/common/Banner";
+import RequestError from "../components/common/RequestError";
 import { getProduct } from "../services/catalogService";
+import { addToCart } from "../services/cartService";
+import { authError } from "../services/authService";
+import { useAuth } from "../contexts/AuthContext";
+import { useCartCount } from "../contexts/CartCountContext";
 import useRequest from "../hooks/useRequest";
-import { useParams } from "react-router-dom";
+import SafeImage from "../components/common/SafeImage";
 import NotFound from "./NotFound";
-import { useEffect } from "react";
 
 const loadProduct = (id, _page, signal) => getProduct(id, signal);
-const formatPrice = (value) => `${Math.round(value).toLocaleString('vi-VN')}₫`;
+const formatPrice = (value) => `${Math.round(Number(value)).toLocaleString('vi-VN')}₫`;
+const storageKey = "greenshop.accessToken";
 
 const ProductDetail = ({ id }) => {
+    const { user, signOut } = useAuth();
+    const { setCount, refresh } = useCartCount();
+    const { data, error, loading, retry } = useRequest(loadProduct, id);
 
-    const { data, error, loading, retry } = useRequest(loadProduct, id)
-
-    if (loading) return <p role="status">Đang tải sản phẩm...</p>
-    if (error?.repsonse?.status === 404) return <NotFound />
-
-    const gallery = data ? data.images : [];
-
-    const [activeImage, setActiveImage] = useState({});
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [quantity, setQuantity] = useState(1);
+    const [activeTab, setActiveTab] = useState("description");
+    const [adding, setAdding] = useState(false);
+    const [notice, setNotice] = useState(null);
+    const sending = useRef(false);
+    const mounted = useRef(false);
 
     useEffect(() => {
-        setActiveImage(gallery[0])
-    }, [gallery]);
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
+    if (loading) return <p role="status" className="container py-10">Đang tải sản phẩm...</p>;
+    if (error?.response?.status === 404) return <NotFound />;
+    if (error) {
+        return (
+            <>
+                <Banner title="Chi tiết sản phẩm" />
+                <div className="container py-10"><RequestError retry={retry} /></div>
+            </>
+        );
+    }
+
+    const gallery = data.images ?? [];
+    const activeImage = gallery[activeIndex] ?? gallery[0];
+    const stock = Number(data.stock_quantity);
+    const hasStock = Number.isFinite(stock);
+    const soldOut = data.status === "out_of_stock" || (hasStock && stock <= 0);
+    const maxQuantity = hasStock ? Math.max(stock, 1) : Infinity;
+    const price = Number(data.price);
+    const original = Number(data.original_price);
+    const discount = original > price && price >= 0 ? Math.round((1 - price / original) * 100) : 0;
+    const stockText = soldOut
+        ? "Hết hàng"
+        : hasStock && stock <= 5
+            ? `Chỉ còn ${stock} sản phẩm`
+            : "Còn hàng";
+    const specs = [
+        ["Mã sản phẩm", data.sku],
+        ["Chất liệu", data.material],
+        ["Danh mục", data.categories_name],
+        ["Tình trạng", stockText]
+    ].filter(([, value]) => value);
 
     const prevImage = () => {
-        const index = gallery.indexOf(activeImage);
-        setActiveImage(gallery[(index - 1 + gallery.length) % gallery.length]);
+        if (gallery.length) setActiveIndex((activeIndex - 1 + gallery.length) % gallery.length);
     };
 
     const nextImage = () => {
-        const index = gallery.indexOf(activeImage);
-        setActiveImage(gallery[(index + 1) % gallery.length]);
+        if (gallery.length) setActiveIndex((activeIndex + 1) % gallery.length);
     };
-    const [quantity, setQuantity] = useState(1);
-    const [activeTab, setActiveTab] = useState("description");
+
+    const addItem = async () => {
+        if (sending.current) return;
+        const token = sessionStorage.getItem(storageKey);
+        if (!user || !token) {
+            setNotice({ type: "error", text: "Hãy đăng nhập bằng tài khoản khách hàng để thêm vào giỏ." });
+            return;
+        }
+        if (user.role !== "CUSTOMER") {
+            setNotice({ type: "error", text: "Chỉ tài khoản khách hàng mới dùng được giỏ hàng." });
+            return;
+        }
+        sending.current = true;
+        setAdding(true);
+        setNotice(null);
+        const current = () => mounted.current && sessionStorage.getItem(storageKey) === token;
+        try {
+            const cart = await addToCart(data.id, quantity, token);
+            if (Array.isArray(cart?.items)) setCount(cart.items.length);
+            else refresh();
+            if (current()) setNotice({ type: "ok", text: "Đã thêm vào giỏ hàng." });
+        } catch (failure) {
+            if (!current()) return;
+            if (failure.response?.status === 401) {
+                signOut();
+                return;
+            }
+            let text;
+            if (!failure.response && failure.code === "ECONNABORTED") {
+                text = "Máy chủ phản hồi quá lâu. Hãy mở giỏ hàng để kiểm tra trước khi thử lại.";
+            } else if (!failure.response) {
+                text = "Không kết nối được máy chủ. Kiểm tra Back-end đang chạy, VITE_API_URL và FRONTEND_URL (CORS).";
+            } else if (failure.response.status >= 500) {
+                text = `Máy chủ báo lỗi (${failure.response.status}). Xem lỗi trong cửa sổ chạy Back-end, rồi mở giỏ hàng kiểm tra trước khi thử lại.`;
+            } else {
+                text = authError(failure);
+            }
+            setNotice({ type: "error", text });
+        } finally {
+            sending.current = false;
+            if (mounted.current) setAdding(false);
+        }
+    };
+
+    const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500";
+    const arrow = `absolute top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white border border-gray-300 hover:bg-black hover:text-white transition cursor-pointer ${focus}`;
+    const tab = (name) => `px-1 pb-3 -mb-px border-b-2 cursor-pointer transition ${focus} ${activeTab === name
+        ? "border-black font-semibold text-black"
+        : "border-transparent text-gray-500 hover:text-black"}`;
+
     return (
         <>
             <Banner title="Chi tiết sản phẩm" />
-            <div className="max-w-7xl mx-auto px-6 py-10">
+            <div className="container py-10 lg:py-14">
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-10 lg:gap-16">
 
-                {/* Top */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-14">
-                    {/* LEFT */}
-                    <div>
-                        <div className="relative border bg-white">
-
-                            <img
-                                src={`/src/images/${activeImage?.image_url}`}
-                                alt=""
-                                className="w-full h-[500px] object-contain"
-                            />
-                            <Button
-                                className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 
-                                rounded-full 
-                                border 
-                                bg-white 
-                                hover:bg-gray-100"
-                                onClick={prevImage}
-                            >
-                                <i className="pi pi-angle-left"></i>
-                            </Button>
-
-                            <Button
-                                className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 
-                                rounded-full 
-                                border 
-                                bg-white 
-                                hover:bg-gray-100"
-                                onClick={nextImage}
-                            >
-                                <i className="pi pi-angle-right"></i>
-                            </Button>
-
+                    {/* Thư viện ảnh */}
+                    <div className="lg:grid lg:grid-cols-[5.5rem_minmax(0,1fr)] lg:gap-4 lg:items-start">
+                        <div className="relative aspect-4/3 bg-gray-100 lg:order-2">
+                            <SafeImage key={activeImage?.image_url} value={activeImage?.image_url} alt={data.name}
+                                className="w-full h-full object-contain" />
+                            {gallery.length > 1 && (
+                                <>
+                                    <button type="button" aria-label="Ảnh trước" onClick={prevImage}
+                                        className={`${arrow} left-3`}>
+                                        <FontAwesomeIcon icon={faChevronLeft} />
+                                    </button>
+                                    <button type="button" aria-label="Ảnh sau" onClick={nextImage}
+                                        className={`${arrow} right-3`}>
+                                        <FontAwesomeIcon icon={faChevronRight} />
+                                    </button>
+                                    <span className="absolute bottom-3 right-3 bg-white px-3 py-1 text-sm tabular-nums">
+                                        {(gallery.indexOf(activeImage) + 1)} / {gallery.length}
+                                    </span>
+                                </>
+                            )}
+                            {discount > 0 && (
+                                <span className="absolute top-3 left-3 bg-black text-white py-1 px-3 text-sm">
+                                    -{discount}%
+                                </span>
+                            )}
                         </div>
 
-                        {/* Thumbnail */}
-
-                        <div className="flex gap-3 mt-4">
-
-                            {gallery?.map((img, index) => (
-                                <div
-                                    key={index}
-                                    onClick={() => setActiveImage(img)}
-                                    className={`cursor-pointer border p-2 w-24 h-24 flex items-center justify-center
-                                        ${activeImage === img
-                                            ? "border-black"
-                                            : "border-gray-200"
-                                        }`}
-                                >
-                                    <img
-                                        src={`/src/images/${img.image_url}`}
-                                        className="w-full h-full object-contain"
-                                        alt=""
-                                    />
-                                </div>
-
-                            ))}
-
-                        </div>
-
+                        {gallery.length > 1 && (
+                            <div className="flex lg:flex-col gap-3 mt-3 lg:mt-0 overflow-x-auto lg:overflow-y-auto lg:max-h-[30rem] lg:order-1">
+                                {gallery.map((img, index) => (
+                                    <button key={img.id ?? index} type="button"
+                                        aria-label={`Xem ảnh ${index + 1}`}
+                                        aria-current={activeImage === img}
+                                        onClick={() => setActiveIndex(index)}
+                                        className={`shrink-0 w-20 h-20 p-1 border bg-gray-100 cursor-pointer ${focus}
+                                            ${activeImage === img ? "border-black" : "border-transparent hover:border-gray-400"}`}>
+                                        <SafeImage value={img.image_url}
+                                            className="w-full h-full object-contain" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
-                    {/* RIGHT */}
-
-                    <div className="flex flex-col">
-                        <h1 className="text-[52px] font-bold leading-tight text-black">
-                            {data?.name}
+                    {/* Thông tin và mua hàng */}
+                    <div className="lg:sticky lg:top-6 lg:self-start">
+                        <h1 className="text-3xl lg:text-4xl font-semibold leading-tight tracking-tight">
+                            {data.name}
                         </h1>
 
-                        {/* Price */}
-                        <div className="flex items-center gap-4 mt-6">
-
-                            <span className="text-gray-400 text-3xl line-through">
-                                {formatPrice(data?.original_price)}
-                            </span>
-
-                            <span className="text-3xl text-black">
-                                {formatPrice(data?.price)}
-                            </span>
-
+                        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mt-5 tabular-nums">
+                            <span className="text-3xl text-red-500">{formatPrice(data.price)}</span>
+                            {discount > 0 && (
+                                <span className="text-lg text-gray-400 line-through">
+                                    {formatPrice(data.original_price)}
+                                </span>
+                            )}
                         </div>
 
-                        {/* Description */}
-
-                        <p className="mt-10 text-gray-500 leading-10 text-[26px]">
-                            {data?.description}
-                        </p>
-                        <div className="mt-14">
-                            <p className="text-[26px]">
-                                <span className="font-semibold text-black">
-                                    Mã:
-                                </span>{" "}
-                                {data?.sku}
-                            </p>
-
-                            <p className="text-[26px] mt-6">
-                                <span className="font-semibold text-black">
-                                    Danh mục:
-                                </span>{" "}
-                                {data?.categories_name}
-                            </p>
-                        </div>
-
-
-                        {/* Share */}
-
-                        <div className="flex items-center gap-8 mt-10">
-
-                            <span className="text-[26px]">
-                                Chia sẻ:
-                            </span>
-
-                            <FontAwesomeIcon icon={faFacebookF} className="text-xl cursor-pointer hover:text-red-600 transition" />
-
-                            <FontAwesomeIcon icon={faTwitter} className="text-xl cursor-pointer hover:text-red-600 transition" />
-
-                            <FontAwesomeIcon icon={faLinkedinIn} className="text-xl cursor-pointer hover:text-red-600 transition" />
-
-                            <FontAwesomeIcon icon={faPinterestP} className="text-xl cursor-pointer hover:text-red-600 transition" />
-                        </div>
-
-                        {/* Quantity */}
-
-                        <div className="flex items-center gap-8 mt-12">
-
-                            <div className="flex items-center">
-
-                                <Button
-                                    className="w-14 h-14 text-3xl"
-                                    onClick={() => quantity > 1 && setQuantity(quantity - 1)}
-                                >
-                                    -
-                                </Button>
-
-                                <div
-                                    className="w-16 
-                                    h-16 bg-gray-100 
-                                    flex items-center 
-                                    justify-center 
-                                    text-xl"
-                                >
-                                    {quantity}
+                        <dl className="mt-8 border-t border-gray-300">
+                            {specs.map(([label, value]) => (
+                                <div key={label}
+                                    className="grid grid-cols-[8rem_1fr] gap-4 py-3 border-b border-gray-300">
+                                    <dt className="text-gray-500">{label}</dt>
+                                    <dd className={`font-medium wrap-anywhere ${label === "Tình trạng" && (soldOut || stockText.startsWith("Chỉ còn")) ? "text-red-500" : ""}`}>
+                                        {value}
+                                    </dd>
                                 </div>
+                            ))}
+                        </dl>
 
-                                <Button
-                                    className="w-14 h-14 text-3xl"
+                        <div className="flex flex-wrap gap-4 mt-8">
+                            <div className="inline-flex items-stretch border border-gray-300 h-14">
+                                <button type="button" aria-label="Giảm số lượng"
+                                    disabled={quantity <= 1}
+                                    onClick={() => setQuantity(quantity - 1)}
+                                    className={`w-12 cursor-pointer hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed ${focus}`}>
+                                    <FontAwesomeIcon icon={faMinus} />
+                                </button>
+                                <span aria-live="polite" aria-label={`Số lượng ${quantity}`}
+                                    className="w-14 flex items-center justify-center tabular-nums text-lg">
+                                    {quantity}
+                                </span>
+                                <button type="button" aria-label="Tăng số lượng"
+                                    disabled={quantity >= maxQuantity}
                                     onClick={() => setQuantity(quantity + 1)}
-                                >
-                                    +
-                                </Button>
-
+                                    className={`w-12 cursor-pointer hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed ${focus}`}>
+                                    <FontAwesomeIcon icon={faPlus} />
+                                </button>
                             </div>
 
-                            <Button
-                                className="bg-black text-white
-                                uppercase font-bold
-                                px-14
-                                h-16
-                                hover:bg-gray-400
-                                transition"
-                            >
-                                THÊM VÀO GIỎ HÀNG
-                            </Button>
+                            <button type="button" onClick={addItem}
+                                disabled={adding || soldOut}
+                                className={`flex-1 min-w-48 h-14 px-8 bg-black text-white font-semibold hover:bg-red-500 transition cursor-pointer disabled:opacity-50 disabled:hover:bg-black disabled:cursor-not-allowed ${focus}`}>
+                                {soldOut ? "Hết hàng" : adding ? "Đang thêm…" : "Thêm vào giỏ hàng"}
+                            </button>
+                        </div>
+
+                        {notice && (
+                            <p role={notice.type === "error" ? "alert" : "status"}
+                                className={`mt-4 ${notice.type === "error" ? "text-red-600" : "text-green-700"}`}>
+                                {notice.text}{" "}
+                                {notice.type === "ok" && (
+                                    <Link to="/cart" className="underline underline-offset-4 hover:text-red-500">
+                                        Xem giỏ hàng
+                                    </Link>
+                                )}
+                                {notice.type === "error" && !user && (
+                                    <Link to="/login" state={{ returnTo: `/products/${data.id}` }}
+                                        className="underline underline-offset-4 hover:text-red-500">
+                                        Đăng nhập
+                                    </Link>
+                                )}
+                            </p>
+                        )}
+
+                        <div className="flex items-center gap-5 mt-8 text-gray-500">
+                            <span>Chia sẻ</span>
+                            {[[faFacebookF, "Facebook"], [faTwitter, "Twitter"],
+                            [faLinkedinIn, "LinkedIn"], [faPinterestP, "Pinterest"]].map(([icon, name]) => (
+                                <button key={name} type="button" aria-label={`Chia sẻ lên ${name}`}
+                                    className={`hover:text-red-500 transition cursor-pointer ${focus}`}>
+                                    <FontAwesomeIcon icon={icon} />
+                                </button>
+                            ))}
                         </div>
                     </div>
                 </div>
-                {/* Tabs */}
-                <div className="mt-16">
-                    <div className="flex gap-6 mb-12">
 
-                        <Button
-                            onClick={() => setActiveTab("description")}
-                            className={`w-44 h-16 border transition
-                            ${activeTab === "description"
-                                    ? "bg-black text-white"
-                                    : "bg-white hover:bg-gray-100"
-                                }`}
-                        >
-                            MÔ TẢ
-                        </Button>
-
-                        <Button
-                            onClick={() => setActiveTab("info")}
-                            className={`w-72 h-16 border transition
-                            ${activeTab === "info"
-                                    ? "bg-black text-white"
-                                    : "bg-white hover:bg-gray-100"
-                                }`}
-                        >
-                            THÔNG TIN BỔ SUNG
-                        </Button>
-
-                        <Button
-                            onClick={() => setActiveTab("review")}
-                            className={`w-56 h-16 border transition
-                            ${activeTab === "review"
-                                    ? "bg-black text-white"
-                                    : "bg-white hover:bg-gray-100"
-                                }`}
-                        >
-                            ĐÁNH GIÁ (0)
-                        </Button>
-
+                {/* Mô tả và đánh giá */}
+                <div className="mt-16 lg:mt-24 max-w-3xl">
+                    <div role="tablist" className="flex gap-8 border-b border-gray-300 mb-8">
+                        <button type="button" role="tab" aria-selected={activeTab === "description"}
+                            onClick={() => setActiveTab("description")} className={tab("description")}>
+                            Mô tả
+                        </button>
+                        <button type="button" role="tab" aria-selected={activeTab === "review"}
+                            onClick={() => setActiveTab("review")} className={tab("review")}>
+                            Đánh giá (0)
+                        </button>
                     </div>
-
-                    {/* DESCRIPTION */}
 
                     {activeTab === "description" && (
-
-                        <div>
-
-                            <h1 className="text-6xl font-light mb-8">
-                                Mô tả sản phẩm
-                            </h1>
-
-                            <p className="text-gray-500 leading-10 text-xl">
-                                {data?.description}
+                        <div role="tabpanel">
+                            <p className="text-gray-600 leading-8 text-lg whitespace-pre-line">
+                                {data.description || "Sản phẩm chưa có mô tả."}
                             </p>
-
                         </div>
-
                     )}
-
-                    {/* INFO */}
-
-                    {activeTab === "info" && (
-
-                        <div>
-
-                            <h1 className="text-6xl font-light mb-10">
-                                Thông tin bổ sung
-                            </h1>
-
-                            <table className="w-full border-y">
-
-                                <tbody>
-
-                                    <tr className="border-b">
-                                        <td className="w-48 p-5 font-semibold">
-                                            Chất liệu
-                                        </td>
-                                        <td className="p-5 text-gray-500">
-                                            {data.material}
-                                        </td>
-                                    </tr>
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    )}
-
-                    {/* REVIEW */}
 
                     {activeTab === "review" && (
-
-                        <div className="space-y-6">
-
-                            <h2 className="text-4xl">
-                                Đánh giá
-                            </h2>
-
-                            <p className="text-gray-500">
-                                Chưa có đánh giá nào.
+                        <div role="tabpanel">
+                            <p className="text-gray-600 leading-8 text-lg">
+                                Chưa có đánh giá nào cho {data.name}.
                             </p>
-
-                            <p>
-                                Hãy là người đầu tiên nhận xét
-                                <strong>
-                                    {" "}
-                                    "Bella 100'' Library Bookcase Rack"
-                                </strong>
-                            </p>
-
-                            <p className="text-gray-500">
-                                Email của bạn sẽ không được hiển thị công khai.
-                                Các trường bắt buộc được đánh dấu *
-                            </p>
-
-                            <div>
-
-                                <label>Tên *</label>
-
-                                <input
-                                    className="w-full h-14 border mt-2 px-4"
-                                />
-
-                            </div>
-
-                            <div>
-
-                                <label>Email *</label>
-
-                                <input
-                                    className="w-full h-14 border mt-2 px-4"
-                                />
-
-                            </div>
-
-                            <div>
-
-                                <label>Đánh giá của bạn *</label>
-
-                                <div className="text-red-500 text-2xl mt-2">
-                                    ☆ ☆ ☆ ☆ ☆
-                                </div>
-
-                            </div>
-
-                            <div>
-
-                                <label>Nhận xét của bạn *</label>
-
-                                <textarea
-                                    rows={5}
-                                    className="w-full border mt-2 p-4"
-                                />
-
-                            </div>
-
-                            <Button className="bg-black text-white px-10 py-4 hover:bg-neutral-800 transition">
-                                GỬI ĐI
-                            </Button>
                         </div>
                     )}
-
                 </div>
-
             </div>
         </>
     );
-}
+};
 
 const ProductDetailsPage = () => {
     const { id } = useParams();

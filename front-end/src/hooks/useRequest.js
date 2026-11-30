@@ -20,9 +20,7 @@ const useRequest = (load, id, page = 1) => {
                 }
             }
         }
-
         run();
-
         return () => controller.abort();
     }, [load, id, page, attempt]);
 
@@ -31,7 +29,13 @@ const useRequest = (load, id, page = 1) => {
 
     const retry = () => setAttempt((value) => value + 1);
 
-    return { data: current?.data, error: current?.error, loadding: current === null, retry };
+    return {
+        data: current?.data,
+        error: current?.error,
+        loading: current === null,
+        loadding: current === null,
+        retry
+    };
 }
 
 export default useRequest;

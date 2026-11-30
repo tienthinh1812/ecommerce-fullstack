@@ -31,6 +31,7 @@ const view = async (db, userId) => {
       product_id: row.product_id,
       sku: product.sku,
       name: product.name,
+      thumbnail: product.thumbnail ?? null,
       quantity: row.quantity,
       stock_quantity: product.stock_quantity,
       unit_price: product.price,

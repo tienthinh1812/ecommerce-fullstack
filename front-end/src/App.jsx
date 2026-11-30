@@ -3,6 +3,8 @@ import Layout from "./layouts/Layout";
 import Home from "./pages/homepages/Home";
 import About from "./pages/About";
 import ProductDetail from "./pages/ProductDetail";
+import ProductsPage from "./pages/ProductsPage";
+import CartPage from "./pages/CartPage";
 import News from "./pages/News";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
@@ -19,6 +21,7 @@ const App = () => {
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="news" element={<News />} />
+          <Route path="products" element={<ProductsPage />} />
           <Route path="products/:id" element={<ProductDetail />} />
 
           <Route element={<GuestOnly />}>
@@ -31,8 +34,7 @@ const App = () => {
           </Route>
 
           <Route element={<RequireAuth roles={["CUSTOMER"]} />}>
-            <Route path="cart" element={<Placeholder title="Giỏ hàng"
-              description="Các sản phẩm đã chọn sẽ được hiển thị tại đây." />} />
+            <Route path="cart" element={<CartPage />} />
             <Route path="checkout" element={<Placeholder title="Đặt hàng"
               description="Thông tin giao hàng sẽ được hiển thị tại đây." />} />
             <Route path="orders" element={<Placeholder title="Đơn hàng"
