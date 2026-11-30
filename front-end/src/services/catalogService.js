@@ -13,4 +13,10 @@ const getProduct = async (id, signal) => {
     return response.data.data;
 }
 
+const addOneToCart = async (id, token) => {
+    await api.post("/cart", { product_id: Number(id), quantity: 1 }, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+}
+
 export { listProducts, getProduct }

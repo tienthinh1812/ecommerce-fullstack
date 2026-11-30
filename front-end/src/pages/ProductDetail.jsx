@@ -52,7 +52,7 @@ const ProductDetail = ({ id }) => {
                             <img
                                 src={`/src/images/${activeImage?.image_url}`}
                                 alt=""
-                                className="w-full h-[500px] object-contain"
+                                className="w-full h-125 object-contain"
                             />
                             <Button
                                 className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 

@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import SlideShow from "./SlideShow";
 import { faHeadphones, faLock, faTruckFast, faWallet } from "@fortawesome/free-solid-svg-icons";
 import SectionTitle from "./SectionTitle";
-import ProductCard from "../../components/common/ProductCard";
+import ProductCard from "../../components/products/ProductCard";
 import SaleBlock from "./SaleBlock";
 import { listProducts } from "../../services/catalogService";
 import useRequest from "../../hooks/useRequest";

@@ -2,7 +2,7 @@ import { listProducts } from "../services/catalogService";
 
 import Banner from "../components/common/Banner";
 import useRequest from "../hooks/useRequest";
-import ProductCard from "../components/common/ProductCard";
+import ProductCard from "../components/products/ProductCard";
 import { useSearchParams } from "react-router-dom";
 import { faArrowLeftLong, faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -27,9 +27,6 @@ const Products = () => {
         setParams(next);
     }
 
-    console.log(data);
-
-
     return (
         <>
             <Banner title="Sản phẩm" />
@@ -39,9 +36,9 @@ const Products = () => {
                     <div className="col-span-3">
                         {data && data.data.length > 0 && (
                             <>
-                                <div className=" flex justify-between h-[38px] mb-5">
+                                <div className=" flex justify-between h-9.5 mb-5">
                                     <h1 className="text-lg text-center content-center">Hiển thị {data.pagination.total} kết quả</h1>
-                                    <form action="get" className="content-center border-1 px-3">
+                                    <form action="get" className="content-center border px-3">
                                         <select name="orderby" className="focus:outline-0 px-2">
                                             <option value="menu_order">Thứ tự mặc định</option>
                                             <option value="price">Thứ tự theo giá: thấp đến cao</option>
