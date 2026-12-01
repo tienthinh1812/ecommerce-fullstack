@@ -1,8 +1,9 @@
-import { faBagShopping, faBars, faCouch, faGift, faHeadphones, faHeart, faLocationDot, faLock, faPhone, faSearch, faTruckFast, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faBagShopping, faBars, faCouch, faGift, faHeadphones, faHeart, faLocationDot, faLock, faPhone, faTruckFast, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import SearchBox from "./SearchBox";
 import { useCartCount } from "../../contexts/CartCountContext";
 
 const Header = () => {
@@ -10,7 +11,6 @@ const Header = () => {
     const { count: cartCount } = useCartCount();
 
     const [focused, setFocused] = useState(false);
-
     const [menuMobile, setMenuMobile] = useState(false);
 
     const mainMenu = [
@@ -138,14 +138,7 @@ const Header = () => {
                         </ul>
 
                         <div className="flex items-center xs:order-1 xl:order-2">
-                            <div className={`flex items-center bg-gray-100 relative border overflow-hidden rounded-full transition duration-500 ease-in-out mr-5
-                            ${focused ? "border-red-500" : "border-gray-300"} 
-                            `}>
-                                <input type="text" className="py-2.5 pr-[50px] pl-[20px] bg-transparent focus:outline-1" placeholder="Tìm kiếm" onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-                                <button type="button" aria-label="Tìm kiếm" className="h-[60px] w-[50px] bg-transparent absolute right-0">
-                                    <FontAwesomeIcon icon={faSearch} className={`transition duration-500 ease-in-out ${!focused || "text-red-500 "}`} />
-                                </button>
-                            </div>
+                            <SearchBox onNavigate={() => setMenuMobile(false)} />
                             <div className="mr-5 xl:flex xl:items-center xs:hidden">
                                 <Link to={user ? "/profile" : "/login"} title={user ? user.full_name : "Đăng nhập"} className="hover:text-red-500 transition">
                                     <FontAwesomeIcon icon={faUser} />
