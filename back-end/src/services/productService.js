@@ -3,10 +3,14 @@ const products = require("../models/productModel");
 const withTransaction = require("../utils/withTransaction");
 const { fail } = require("../utils/catalogHelpers");
 
-const save = async (data, id = null) => {
+const save = async (data, id = null, expectedStock = null) => {
   return withTransaction(async (db) => {
-    if (id !== null && !(await products.lock(id, db))) {
-      fail(404, "Không tìm thấy sản phẩm");
+    if (id !== null) {
+      const current = await products.lock(id, db);
+      if (!current) fail(404, "Không tìm thấy sản phẩm");
+      if (expectedStock !== null && Number(current.stock_quantity) !== expectedStock) {
+        fail(409, "Tồn kho đã đổi. Đọc lại sản phẩm trước khi lưu");
+      }
     }
     if (!(await categories.find(data.categories_id, db))) {
       fail(400, "Danh mục không tồn tại");
