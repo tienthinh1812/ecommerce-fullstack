@@ -11,7 +11,11 @@ const readProduct = async (db, id) => {
     `SELECT p.id, p.name, p.sku, p.slug, p.description, p.price,
             p.stock_quantity, p.status,
             (SELECT c.status FROM categories c
-              WHERE c.id = p.categories_id) AS category_status
+              WHERE c.id = p.categories_id) AS category_status,
+            (SELECT i.image_url FROM product_images i
+              WHERE i.product_id = p.id
+              ORDER BY i.is_primary DESC, i.sort_order ASC, i.id ASC
+              LIMIT 1) AS thumbnail
        FROM products p WHERE p.id = ?`,
     [id],
   );
@@ -26,7 +30,7 @@ const allItems = async (db, userId) => {
   );
   return rows;
 };
-// Bảng carts không có bảng giỏ riêng: lấy toàn bộ dòng của người dùng.
+
 const items = async (db, userId) => allItems(db, userId);
 
 const lockProduct = async (db, id) => {
@@ -72,6 +76,7 @@ const touch = async (db, id) => {
 
 module.exports = {
   lockCart,
+  readProduct,
   items,
   lockProduct,
   putItem,

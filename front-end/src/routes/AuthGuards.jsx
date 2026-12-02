@@ -7,7 +7,8 @@ const customerPaths = ["/cart", "/checkout", "/orders", "/profile"];
 const destination = (role, returnTo) => {
   if (role === "ADMIN") return "/admin";
   if (role === "MANAGER") return "/manager";
-  if (role === "CUSTOMER" && customerPaths.includes(returnTo)) return returnTo;
+  if (role === "CUSTOMER" && (customerPaths.includes(returnTo) ||
+    /^\/products\/[1-9]\d*$/.test(returnTo ?? ""))) return returnTo;
   return "/";
 };
 
@@ -45,4 +46,7 @@ const GuestOnly = () => {
     : <Outlet />;
 };
 
-export { RequireAuth, GuestOnly };
+export {
+  RequireAuth,
+  GuestOnly
+};
