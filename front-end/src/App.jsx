@@ -3,6 +3,7 @@ import Layout from "./layouts/Layout";
 import Home from "./pages/homepages/Home";
 import About from "./pages/About";
 import ProductDetail from "./pages/ProductDetail";
+import ProductsPage from "./pages/ProductsPage";
 import CartPage from "./pages/CartPage";
 import News from "./pages/News";
 import NotFound from "./pages/NotFound";
@@ -10,11 +11,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Placeholder from "./pages/Placeholder";
-import ManagerLayout from "./layouts/ManagerLayout";
-import ManagerDashboard from "./pages/manager/ManagerDashboard";
-import ManagerProductsPage from "./pages/manager/ManagerProductsPage";
-import ManagerProductEditor from "./pages/manager/ManagerProductEditor";
-import ManagerCategoriesPage from "./pages/manager/ManagerCategoriesPage";
+import ManagerPage from "./pages/manager/ManagerPage";
 import { GuestOnly, RequireAuth } from "./routes/AuthGuards";
 const App = () => {
 
@@ -25,6 +22,7 @@ const App = () => {
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="news" element={<News />} />
+          <Route path="products" element={<ProductsPage />} />
           <Route path="products/:id" element={<ProductDetail />} />
 
           <Route element={<GuestOnly />}>
@@ -45,14 +43,10 @@ const App = () => {
           </Route>
 
           <Route element={<RequireAuth roles={["MANAGER", "ADMIN"]} />}>
-            <Route path="manager" element={<ManagerLayout />}>
-              <Route index element={<ManagerDashboard />} />
-              <Route path="products" element={<ManagerProductsPage />} />
-              <Route path="products/new" element={<ManagerProductEditor />} />
-              <Route path="products/:id/edit" element={<ManagerProductEditor />} />
-              <Route path="categories" element={<ManagerCategoriesPage />} />
-              <Route path="*" element={<NotFound />} />
-            </Route>
+            <Route path="manager" element={<ManagerPage />} />
+            <Route path="manager/products" element={<ManagerPage initial="products" />} />
+            <Route path="manager/categories" element={<ManagerPage initial="categories" />} />
+            <Route path="manager/*" element={<NotFound />} />
           </Route>
 
           <Route element={<RequireAuth roles={["ADMIN"]} />}>
