@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Placeholder from "./pages/Placeholder";
+import ManagerPage from "./pages/manager/ManagerPage";
 import { GuestOnly, RequireAuth } from "./routes/AuthGuards";
 const App = () => {
 
@@ -42,8 +43,10 @@ const App = () => {
           </Route>
 
           <Route element={<RequireAuth roles={["MANAGER", "ADMIN"]} />}>
-            <Route path="manager/*" element={<Placeholder title="Quản lý"
-              description="Nội dung quản lý đang được cập nhật." />} />
+            <Route path="manager" element={<ManagerPage />} />
+            <Route path="manager/products" element={<ManagerPage initial="products" />} />
+            <Route path="manager/categories" element={<ManagerPage initial="categories" />} />
+            <Route path="manager/*" element={<NotFound />} />
           </Route>
 
           <Route element={<RequireAuth roles={["ADMIN"]} />}>

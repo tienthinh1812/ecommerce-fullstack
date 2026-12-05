@@ -36,7 +36,14 @@ const update = async (req, res) => {
   const id = parseId(req.params.id);
   const item = await product.find(id, true);
   if (!item) fail(404, "Không tìm thấy sản phẩm");
-  const data = await service.save(productBody(req.body), id);
+  const body = { ...req.body };
+  const expected = body.expected_stock_quantity;
+  delete body.expected_stock_quantity;
+  if (expected !== undefined && (!Number.isInteger(expected) ||
+    expected < 0 || expected > 2147483647)) {
+    fail(400, "Tồn kho đối chiếu không hợp lệ");
+  }
+  const data = await service.save(productBody(body), id, expected ?? null);
   res.json({ success: true, data });
 };
 

@@ -14,6 +14,9 @@ const orderWorkflowRoutes = require("./routes/orderWorkflowRoutes");
 const purchaseActionRoutes = require("./routes/purchaseActionRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const checkoutRoutes = require("./routes/checkoutRoutes");
+const imageRoutes = require("./routes/imageRoutes");
+const { imageDirectory } = require("./utils/imageStorage");
+const errorHandler = require("./middlewares/errorHandler");
 
 const app = express();
 app.use(cors({ origin: process.env.FRONTEND_URL }));
@@ -25,6 +28,11 @@ app.use("/api/address", addressRoutes);
 app.use("/api/categories", categoriesRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/management", managementRoutes);
+app.use("/api/management", imageRoutes);
+app.use("/uploads/products", express.static(imageDirectory, {
+  index: false, dotfiles: "deny", fallthrough: false,
+  immutable: true, maxAge: "1y"
+}));
 app.use("/api/cart", cartRoutes);
 app.use("/api/management", orderWorkflowRoutes);
 app.use("/api", purchaseActionRoutes);
