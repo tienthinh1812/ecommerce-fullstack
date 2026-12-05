@@ -1,20 +1,24 @@
-const columns = `u.id, u.full_name, u.email, u.phone, u.status, u.created_at, r.name AS role`;
+const columns = `u.id, u.full_name, u.email, u.phone,
+  u.status, u.created_at, r.name AS role`;
+
+const escapeLike = (value) => value.replace(/[!%_]/g, (char) => `!${char}`);
 
 const list = async (db, filters) => {
     const { page, limit, q, role, status } = filters;
-    const conditons = [];
+    const conditions = [];
     const values = [];
     if (q) {
-        conditions.push(`(LOCATE(?, u.full_name) > 0 OR
-      LOCATE(?, u.email) > 0 OR LOCATE(?, COALESCE(u.phone, '')) > 0)`);
-        values.push(q, q, q);
+        const pattern = `%${escapeLike(q)}%`;
+        conditions.push(`(u.full_name LIKE ? ESCAPE '!' OR
+      u.email LIKE ? ESCAPE '!' OR COALESCE(u.phone, '') LIKE ? ESCAPE '!')`);
+        values.push(pattern, pattern, pattern);
     }
-    if (role) { conditons.push("r.name = ?"); values.push(role); }
-    if (status) { conditons.push("u.status = ?"); values.push(status); }
-    const where = conditons.length ? `WHERE ${conditons.join("AND")}` : "";
+    if (role) { conditions.push("(r.name = ?)"); values.push(role); }
+    if (status) { conditions.push("(u.status = ?)"); values.push(status); }
+    const where = conditions.length ? ` WHERE ${conditions.join(" AND ")} ` : " ";
     const [rows] = await db.execute(`SELECT ${columns}
-        FROM  users u JOIN roles r ON r.id = u.role_id
-        ${where} ORDER BY u.id DESC LIMIT ? OFFSET ?`,
+    FROM users u JOIN roles r ON r.id = u.role_id
+    ${where} ORDER BY u.id DESC LIMIT ? OFFSET ?`,
         [...values, String(limit + 1), String((page - 1) * limit)]);
     return {
         items: rows.slice(0, limit),
@@ -24,21 +28,20 @@ const list = async (db, filters) => {
 
 const find = async (db, id, locked = false) => {
     const [rows] = await db.execute(`SELECT ${columns}
-        FROM users u JOIN roles r ON r.id = u.role_id
-        WHERE u.id = ? ${locked ? "FOR UPDATE" : ""}`, [id]);
+    FROM users u JOIN roles r ON r.id = u.role_id
+    WHERE u.id = ? ${locked ? "FOR UPDATE" : ""}`, [id]);
     return rows[0];
 };
 
 const lockAdminRole = async (db) => {
-    const [rows] = await db.execute("SELECT id FROM roles WHERE name = 'ADMIN' FOR UPDATE");
+    const [rows] = await db.execute(
+        "SELECT id FROM roles WHERE name = 'ADMIN' FOR UPDATE");
     return rows[0];
 };
 
 const roleByName = async (db, name) => {
-    const [rows] = await db.execute(`SELECT COUNT(*) AS total
-        FROM users u JOIN roles r ON r.id = u.role_id
-        WHERE r.name = 'ADMIN' AND u.status = 'ACTIVE'`);
-    return Number(rows[0].total);
+    const [rows] = await db.execute("SELECT id FROM roles WHERE name = ?", [name]);
+    return rows[0];
 };
 
 const activeAdminCount = async (db) => {
