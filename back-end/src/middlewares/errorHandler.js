@@ -9,6 +9,9 @@ const errorHandler = (err, req, res, next) => {
     if (err.code === "ER_DUP_ENTRY") {
         return send(409, "Giá trị duy nhất đã tồn tại: kiểm tra email, phone, SKU, slug");
     }
+    if (["ER_LOCK_DEADLOCK", "ER_LOCK_WAIT_TIMEOUT"].includes(err.code)) {
+        return send(503, "Hệ thống đang bận, hãy đọc lại dữ liệu rồi thử lại");
+    }
     if (err.code === "ER_ROW_IS_REFERENCED_2") {
         return send(409, "Dữ liệu đang được tham chiếu, không thể xóa");
     }

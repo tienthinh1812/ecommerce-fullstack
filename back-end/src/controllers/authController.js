@@ -28,8 +28,8 @@ const register = async (req, res) => {
         )
     } catch (error) {
         console.log(error);
-        
-        res.status(500).json({message: 'Internal server error'})
+
+        res.status(500).json({ message: 'Internal server error' })
     }
 }
 const login = async (req, res) => {
@@ -49,6 +49,14 @@ const login = async (req, res) => {
                 {
                     success: false,
                     message: "Email hoặc mật khẩu không đúng"
+                }
+            )
+        }
+        if (user.status !== "ACTIVE") {
+            return res.status(403).json(
+                {
+                    success: false,
+                    message: "Tài khoản đã bị khóa hoặc vô hiệu hóa"
                 }
             )
         }
@@ -76,8 +84,8 @@ const login = async (req, res) => {
             }
         )
     } catch (error) {
-        res.status(500).json({message: 'Internal server error'})
+        res.status(500).json({ message: 'Internal server error' })
     }
 }
 
-module.exports = {register, login}
+module.exports = { register, login }

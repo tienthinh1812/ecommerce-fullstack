@@ -3,11 +3,11 @@ const users = require("../models/userModel");
 const requireAuth = async (req, res, next) => {
     const header = req.get("Authorization") || "";
     const match = /^Bearer\s+(\S+)$/i.exec(header);
-    const unauthorized =  () => {
+    const unauthorized = () => {
         res.status(401).json(
             {
                 success: false,
-                messsage: "Token thiếu, không hợp lệ hoặc hết hạn"
+                message: "Token thiếu, không hợp lệ hoặc hết hạn"
             }
         )
     }
@@ -27,6 +27,12 @@ const requireAuth = async (req, res, next) => {
     try {
         const user = await users.findById(id);
         if (!user) return unauthorized();
+        if (user.status !== "ACTIVE") {
+            return res.status(403).json({
+                success: false,
+                message: "Tài khoản đã bị khóa hoặc vô hiệu hóa"
+            });
+        }
         req.user = user;
         return next();
 
