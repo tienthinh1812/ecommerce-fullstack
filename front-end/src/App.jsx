@@ -13,6 +13,9 @@ import Profile from "./pages/Profile";
 import Placeholder from "./pages/Placeholder";
 import ManagerPage from "./pages/manager/ManagerPage";
 import { GuestOnly, RequireAuth } from "./routes/AuthGuards";
+import CheckoutPage from "./pages/CheckoutPage";
+import OrdersPage from "./pages/OrdersPage";
+import OrderDetailsPage from "./pages/OrderDetailsPage";
 const App = () => {
 
   return (
@@ -36,10 +39,9 @@ const App = () => {
 
           <Route element={<RequireAuth roles={["CUSTOMER"]} />}>
             <Route path="cart" element={<CartPage />} />
-            <Route path="checkout" element={<Placeholder title="Đặt hàng"
-              description="Thông tin giao hàng sẽ được hiển thị tại đây." />} />
-            <Route path="orders" element={<Placeholder title="Đơn hàng"
-              description="Lịch sử mua hàng sẽ được hiển thị tại đây." />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/:id" element={<OrderDetailsPage />} />
           </Route>
 
           <Route element={<RequireAuth roles={["MANAGER", "ADMIN"]} />}>
