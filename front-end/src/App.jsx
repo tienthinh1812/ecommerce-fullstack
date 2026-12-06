@@ -12,6 +12,7 @@ import Register from "./pages/Register";
 import Profile from "./pages/Profile";
 import Placeholder from "./pages/Placeholder";
 import ManagerPage from "./pages/manager/ManagerPage";
+import AdminPage from "./pages/AdminPage";
 import { GuestOnly, RequireAuth } from "./routes/AuthGuards";
 const App = () => {
 
@@ -50,8 +51,9 @@ const App = () => {
           </Route>
 
           <Route element={<RequireAuth roles={["ADMIN"]} />}>
-            <Route path="admin/*" element={<Placeholder title="Quản trị"
-              description="Nội dung quản trị đang được cập nhật." />} />
+            <Route path="admin" element={<AdminPage />} />
+            <Route path="admin/users" element={<AdminPage initial="users" />} />
+            <Route path="admin/*" element={<NotFound />} />
           </Route>
 
           <Route path="*" element={<NotFound />} />
@@ -59,6 +61,6 @@ const App = () => {
       </Routes>
     </BrowserRouter>
   )
-}
+};
 
-export default App
+export default App;
