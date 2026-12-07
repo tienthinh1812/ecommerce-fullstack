@@ -2,9 +2,9 @@ const checkout = require("../models/checkoutModel");
 
 const option = async () => {
     const shipping_methods = await checkout.listShipping();
-    const payment_method = await checkout.listPayments();
+    const payment_methods = await checkout.listPayments();
 
-    return { shipping_methods, payment_method };
+    return { shipping_methods, payment_methods };
 }
 
-module.exports = {option}
+module.exports = { option }
