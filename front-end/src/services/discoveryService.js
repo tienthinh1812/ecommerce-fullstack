@@ -1,7 +1,7 @@
 import api from "./api";
 const searchProducts = async (query, _page, signal) => {
     const params = new URLSearchParams(query);
-    params.set("limit", "6");
+    params.set("limit", "8");
     const response = await api.get("/products", { params, signal });
     return response.data;
 };
