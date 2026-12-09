@@ -7,6 +7,7 @@ import Banner from "../components/common/Banner";
 import RequestError from "../components/common/RequestError";
 import { getProduct } from "../services/catalogService";
 import { addToCart } from "../services/cartService";
+import { getCartItemCount } from "../utils/cartUtils";
 import { authError } from "../services/authService";
 import { useAuth } from "../contexts/AuthContext";
 import { useCartCount } from "../contexts/CartCountContext";
@@ -93,7 +94,7 @@ const ProductDetail = ({ id }) => {
         const current = () => mounted.current && sessionStorage.getItem(storageKey) === token;
         try {
             const cart = await addToCart(data.id, quantity, token);
-            if (Array.isArray(cart?.items)) setCount(cart.items.length);
+            if (Array.isArray(cart?.items)) setCount(getCartItemCount(cart.items));
             else refresh();
             if (current()) setNotice({ type: "ok", text: "Đã thêm vào giỏ hàng." });
         } catch (failure) {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CartCountContext } from "./CartCountContext";
 import { useAuth } from "./AuthContext";
 import { getCart } from "../services/cartService";
+import { getCartItemCount } from "../utils/cartUtils";
 
 const storageKey = "greenshop.accessToken";
 
@@ -20,7 +21,7 @@ const CartCountProvider = ({ children }) => {
         getCart(token, null, controller.signal)
             .then((cart) => {
                 if (!controller.signal.aborted) {
-                    setStored({ id: userId, count: cart.items.length });
+                    setStored({ id: userId, count: getCartItemCount(cart.items) });
                 }
             })
             .catch(() => { });
