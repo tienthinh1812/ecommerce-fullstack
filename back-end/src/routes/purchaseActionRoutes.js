@@ -9,6 +9,7 @@ const reviews = require("../controllers/reviewController");
 router.get("/products/:productId/reviews", asyncRoute(reviews.list));
 
 router.use(requireAuth, authorize("CUSTOMER"));
+router.get("/reviews/my-reviews", asyncRoute(reviews.mine));
 router.patch("/orders/:id/cancel", asyncRoute(orders.cancel));
 router.get("/orders/:id/payments", asyncRoute(payments.list));
 router.post("/orders/:id/payments", asyncRoute(payments.create));

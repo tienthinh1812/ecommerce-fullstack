@@ -19,15 +19,29 @@ const ownOrder = async (db, id, userId) => {
     return order;
 };
 
+const snapshot = async (db, order) => {
+    const attempts = await payments.attempts(db, order.id);
+    return {
+        order_id: order.id,
+        payment_method: attempts[0]?.method ?? null,
+        order_status: order.status,
+        payment_status: attempts[0]?.status ?? null,
+        total_amount: order.total_amount,
+        attempts,
+    };
+};
+
 const list = (id, userId) =>
     withTransaction(async (db) => {
-        await ownOrder(db, id, userId);
-        const attempts = await payments.attempts(db, id);
-        return {
-            order_id: id,
-            payment_status: attempts[0]?.status ?? null,
-            attempts,
-        };
+        const order = await ownOrder(db, id, userId);
+        return snapshot(db, order);
+    });
+
+const management = (id) =>
+    withTransaction(async (db) => {
+        const order = await model.lock(db, id);
+        if (!order) fail(404, "Không tìm thấy đơn hàng");
+        return snapshot(db, order);
     });
 
 const create = (id, userId) =>
@@ -114,6 +128,7 @@ const collectCod = (id) =>
 
 module.exports = {
     list,
+    management,
     create,
     simulate,
     collectCod
