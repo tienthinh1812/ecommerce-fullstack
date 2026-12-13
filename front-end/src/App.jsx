@@ -10,9 +10,9 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Profile from "./pages/Profile";
-import Placeholder from "./pages/Placeholder";
 import ManagerPage from "./pages/manager/ManagerPage";
 import AdminPage from "./pages/AdminPage";
+import ReviewsPage from "./pages/ReviewsPage";
 import { GuestOnly, RequireAuth } from "./routes/AuthGuards";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrdersPage from "./pages/OrdersPage";
@@ -43,12 +43,15 @@ const App = () => {
             <Route path="checkout" element={<CheckoutPage />} />
             <Route path="orders" element={<OrdersPage />} />
             <Route path="orders/:id" element={<OrderDetailsPage />} />
+            <Route path="reviews" element={<ReviewsPage />} />
           </Route>
 
           <Route element={<RequireAuth roles={["MANAGER", "ADMIN"]} />}>
             <Route path="manager" element={<ManagerPage />} />
             <Route path="manager/products" element={<ManagerPage initial="products" />} />
             <Route path="manager/categories" element={<ManagerPage initial="categories" />} />
+            <Route path="manager/orders" element={<ManagerPage initial="orders" />} />
+            <Route path="manager/reviews" element={<ManagerPage initial="reviews" />} />
             <Route path="manager/*" element={<NotFound />} />
           </Route>
 
