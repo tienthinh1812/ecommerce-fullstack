@@ -12,6 +12,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useCartCount } from "../contexts/CartCountContext";
 import useRequest from "../hooks/useRequest";
 import SafeImage from "../components/common/SafeImage";
+import ProductReviews from "../components/reviews/ProductReviews";
 import NotFound from "./NotFound";
 
 const loadProduct = (id, _page, signal) => getProduct(id, signal);
@@ -269,7 +270,7 @@ const ProductDetail = ({ id }) => {
                         </button>
                         <button type="button" role="tab" aria-selected={activeTab === "review"}
                             onClick={() => setActiveTab("review")} className={tab("review")}>
-                            Đánh giá (0)
+                            Đánh giá
                         </button>
                     </div>
 
@@ -281,13 +282,7 @@ const ProductDetail = ({ id }) => {
                         </div>
                     )}
 
-                    {activeTab === "review" && (
-                        <div role="tabpanel">
-                            <p className="text-gray-600 leading-8 text-lg">
-                                Chưa có đánh giá nào cho {data.name}.
-                            </p>
-                        </div>
-                    )}
+                    {activeTab === "review" && <ProductReviews productId={data.id} />}
                 </div>
             </div>
         </>

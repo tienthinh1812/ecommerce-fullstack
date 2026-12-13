@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
 import { createOrder } from "../../services/orderService";
 import useAccountAction from "../../hooks/useAccountAction";
 import checkoutBody from "../../utils/checkoutBody";
@@ -8,28 +7,31 @@ import { priceText } from "../../utils/catalogDisplay";
 import { previewTotal } from "../../utils/orderDisplay";
 import useAccountRequest from "../../hooks/useAccountRequest";
 const CheckoutForm = ({ cart, options }) => {
-    const { data, error, loading, retry } = useAccountRequest("address");
+    const { data } = useAccountRequest("address");
     const address = data?.find((item) => item.is_default === 1);
 
-    const { user } = useAuth();
     const navigate = useNavigate();
     const action = useAccountAction();
     const [shippingId, setShippingId] = useState("");
     const [invalid, setInvalid] = useState("");
-    const [addressId, setAddressId] = useState(0);
-
-    useEffect(() => {
-        setAddressId(address?.id)
-    }, [address]);
+    const [pickedId, setPickedId] = useState(null);
+    const addressId = pickedId ?? address?.id ?? null;
 
     const shipping = options.shipping_methods.find((item) =>
         String(item.id) === shippingId);
-    const cod = options.payment_methods.find((item) => item.code === "COD");
+    const payments = options.payment_methods.filter((item) =>
+        ["COD", "SIMULATED"].includes(item.code));
+    const [paymentMethod, setPaymentMethod] = useState("");
+    const selectedPayment = payments.find((item) => item.code === paymentMethod);
     const submit = (event) => {
         event.preventDefault();
+        if (!selectedPayment) {
+            setInvalid("Hãy chọn phương thức thanh toán đang hoạt động.");
+            return;
+        }
         let body;
         try {
-            body = checkoutBody(event.currentTarget, cart, shipping);
+            body = checkoutBody(event.currentTarget, cart, shipping, selectedPayment.code);
             setInvalid("");
         } catch (error) {
             setInvalid(error.message);
@@ -40,8 +42,8 @@ const CheckoutForm = ({ cart, options }) => {
             navigate(`/orders/${order.id}`, { replace: true, state: { created: true } });
         });
     };
-    if (!cod || options.shipping_methods.length === 0) {
-        return <p role="alert">Chưa có vận chuyển hoặc COD đang hoạt động.</p>;
+    if (payments.length === 0 || options.shipping_methods.length === 0) {
+        return <p role="alert">Chưa có vận chuyển hoặc thanh toán đang hoạt động.</p>;
     }
     return (
         <div className="container m-10">
@@ -59,7 +61,7 @@ const CheckoutForm = ({ cart, options }) => {
                                             name="address"
                                             value={address.id}
                                             checked={isDefault}
-                                            onChange={() => setAddressId(address.id)}
+                                            onChange={() => setPickedId(address.id)}
                                             className="h-4.5 w-4.5 cursor-pointer
                                             appearance-none rounded-full border-2
                                             border-[#bdbdbd] bg-white
@@ -132,25 +134,21 @@ const CheckoutForm = ({ cart, options }) => {
                             Thanh toán
                         </span>
                         <select
-                            value="COD"
-                            className="w-full cursor-not-allowed rounded-lg border border-gray-300 bg-gray-100 px-3 py-2.5 text-sm text-gray-600 focus:outline-none"
-                            disabled
+                            aria-label="Thanh toán"
+                            value={paymentMethod}
+                            required
+                            onChange={(event) => setPaymentMethod(event.target.value)}
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-red-500 focus:outline-none"
                         >
-                            <option value="COD">{cod.name}</option>
+                            <option value="">Chọn phương thức</option>
+                            {payments.map((item) => (
+                                <option key={item.code} value={item.code}>
+                                    {item.name}{item.code === "SIMULATED" ? " (chỉ mô phỏng)" : ""}
+                                </option>
+                            ))}
                         </select>
                     </label>
 
-                    <label className="mt-4 block">
-                        <span className="mb-1.5 block text-sm font-medium text-gray-700">
-                            Ghi chú
-                        </span>
-                        <textarea
-                            name="note"
-                            rows="2"
-                            placeholder="Lời nhắn cho người bán / shipper..."
-                            className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-800 placeholder-gray-400 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                        />
-                    </label>
 
                     <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                         <h2 className="mb-4 text-lg font-semibold text-gray-900">Kiểm tra đơn hàng</h2>
@@ -212,7 +210,7 @@ const CheckoutForm = ({ cart, options }) => {
                         disabled={!shipping}
                         className="mt-5 w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none"
                     >
-                        {action.busy ? "Đang đặt hàng..." : "Xác nhận đặt hàng COD"}
+                        {action.busy ? "Đang đặt hàng..." : "Xác nhận đặt hàng"}
                     </button>
                 </fieldset>
 

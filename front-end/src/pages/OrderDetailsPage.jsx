@@ -1,16 +1,20 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import useAccountRequest from "../hooks/useAccountRequest";
 import { validProductId, priceText } from "../utils/catalogDisplay";
-import { canCancel, orderLabel, paymentLabel, dateText }
+import { canCancel, isCompleted, orderLabel, paymentLabel, dateText }
     from "../utils/orderDisplay";
 import Banner from "../components/common/Banner";
+import RequestError from "../components/common/RequestError";
+
+import PurchaseReview from "../components/orders/PurchaseReview";
+import OrderPayment from "../components/payments/OrderPayment";
+import NotFound from "./NotFound";
 const OrderDetails = ({ id }) => {
     const { data, error, loading, retry } = useAccountRequest("order", id);
-    console.log(data);
-
     const location = useLocation();
     if (loading) return <p role="status">Đang tải chi tiết đơn...</p>;
-    if (error?.response?.status === 404) return <NotFoundPage />;
+    if (error?.response?.status === 404) return <NotFound />;
+    if (error) return <RequestError retry={retry} />;
     return (
         <>
             <Banner title="Chi tiết đơn hàng" />
@@ -110,7 +114,7 @@ const OrderDetails = ({ id }) => {
                                     </Link>
                                 )}
 
-                                {data.order_status === "COMPLETED" && item.product_id}
+                                {isCompleted(data) && item.product_id && <PurchaseReview item={item} />}
                             </article>
                         ))}
                     </div>
@@ -184,6 +188,10 @@ const OrderDetails = ({ id }) => {
                         ))}
                     </ol>
                 </section>
+
+                <OrderPayment id={id} refreshOrder={retry} />
+
+                {canCancel(data) && <CancelOrder id={id} refresh={retry} />}
             </div>
         </>
     );
@@ -191,6 +199,6 @@ const OrderDetails = ({ id }) => {
 const OrderDetailsPage = () => {
     const { id } = useParams();
     return validProductId(id)
-        ? <OrderDetails key={id} id={id} /> : <NotFoundPage />;
+        ? <OrderDetails key={id} id={id} /> : <NotFound />;
 };
 export default OrderDetailsPage;

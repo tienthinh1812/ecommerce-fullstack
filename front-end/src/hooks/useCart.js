@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { getCart } from "../services/cartService";
+import { getCartItemCount } from "../utils/cartUtils";
 import { authError } from "../services/authService";
 import { useCartCount } from "../contexts/CartCountContext";
 import useRequest from "./useRequest";
@@ -19,7 +20,7 @@ const useCart = () => {
 
     const items = request.data?.items;
     useEffect(() => {
-        if (items) setCount(items.length);
+        if (items) setCount(getCartItemCount(items));
     }, [items, setCount]);
 
     useEffect(() => {

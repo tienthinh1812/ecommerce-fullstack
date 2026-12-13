@@ -18,7 +18,7 @@ const ProductsPanel = ({ catalog, loading, error, retry }) => {
     const [filter, setFilter] = useState("");
     const [page, setPage] = useState(1);
     const [modal, setModal] = useState(null);
-    const [stopping, setStopping] = useState(null); // sản phẩm đang xin xác nhận ngừng bán
+    const [stopping, setStopping] = useState(null);
 
     const products = catalog?.products ?? [];
 

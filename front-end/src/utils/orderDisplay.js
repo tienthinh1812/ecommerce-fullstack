@@ -1,18 +1,23 @@
 const orderNames = {
-    PENDING_PAYMENT: "Chờ thanh toán",
-    PENDING_CONFIRMATION: "Chờ xác nhận",
-    CONFIRMED: "Đã xác nhận", PROCESSING: "Đang xử lý",
-    SHIPPING: "Đang giao", DELIVERED: "Đã giao",
-    COMPLETED: "Hoàn tất", CANCELLED: "Đã hủy"
+    pending: "Chờ xác nhận", confirmed: "Đã xác nhận", shipping: "Đang giao",
+    completed: "Hoàn tất", cancelled: "Đã hủy"
 };
 const paymentNames = {
-    UNPAID: "Chưa thanh toán", PAID: "Đã thanh toán", FAILED: "Thanh toán lỗi"
+    pending: "Chưa thanh toán", success: "Đã thanh toán",
+    failed: "Thanh toán lỗi", refunded: "Đã hoàn tiền"
 };
-const orderLabel = (value) => orderNames[value] ?? value;
-const paymentLabel = (value) => paymentNames[value] ?? value;
-const canCancel = (order) => ["PENDING_PAYMENT", "PENDING_CONFIRMATION",
-    "CONFIRMED"].includes(order.order_status) &&
-    ["UNPAID", "FAILED"].includes(order.payment_status);
+const attemptNames = {
+    pending: "Đang chờ", success: "Thành công", failed: "Thất bại", refunded: "Đã hoàn tiền"
+};
+const methodNames = { COD: "Thanh toán khi nhận hàng", SIMULATED: "Thanh toán mô phỏng" };
+const key = (value) => String(value ?? "").toLowerCase();
+const attemptLabel = (value) => attemptNames[key(value)] ?? value;
+const methodLabel = (value) => methodNames[String(value ?? "").toUpperCase()] ?? value ?? "Chưa có";
+const orderLabel = (value) => orderNames[key(value)] ?? value;
+const paymentLabel = (value) => paymentNames[key(value)] ?? value ?? "Chưa có thanh toán";
+const canCancel = (order) => ["pending", "confirmed"].includes(key(order.order_status)) &&
+    (!order.payment_status || ["pending", "failed"].includes(key(order.payment_status)));
+const isCompleted = (order) => key(order.order_status) === "completed";
 const dateText = (value) => String(value ?? "").replace("T", " ")
     .replace(/\.\d+Z$/, " UTC");
 const previewTotal = (subtotal, fee) => {
@@ -24,4 +29,4 @@ const previewTotal = (subtotal, fee) => {
     return `${sum / 100n}.${String(sum % 100n).padStart(2, "0")}`;
 };
 
-export { orderLabel, paymentLabel, canCancel, dateText, previewTotal };
+export { orderLabel, paymentLabel, attemptLabel, methodLabel, canCancel, isCompleted, dateText, previewTotal };

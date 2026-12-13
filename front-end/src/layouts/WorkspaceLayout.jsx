@@ -1,6 +1,4 @@
 import { Link, Outlet } from "react-router-dom";
-import Sidebar from "../components/common/Sidebar";
-import SiteFooter from "../components/common/SiteFooter";
 import { useAuth } from "../contexts/AuthContext";
 
 const WorkspaceLayout = ({ title, basePath }) => {

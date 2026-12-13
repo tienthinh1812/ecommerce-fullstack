@@ -1,4 +1,4 @@
-import { faBagShopping, faBars, faCouch, faGift, faHeadphones, faHeart, faLocationDot, faLock, faPhone, faTruckFast, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faBagShopping, faBars, faCouch, faGift, faHeadphones, faHeart, faLocationDot, faLock, faPhone, faStar, faTruckFast, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +10,6 @@ const Header = () => {
     const { user, signOut } = useAuth();
     const { count: cartCount } = useCartCount();
 
-    const [focused, setFocused] = useState(false);
     const [menuMobile, setMenuMobile] = useState(false);
 
     const mainMenu = [
@@ -25,7 +24,13 @@ const Header = () => {
 
     // Mục tài khoản chỉ hiện trong menu mobile (desktop dùng biểu tượng bên phải)
     const accountMenu = user
-        ? [{ label: 'Hồ sơ', to: '/profile' }]
+        ? [
+            { label: 'Hồ sơ', to: '/profile' },
+            ...(user.role === 'CUSTOMER' ? [
+                { label: 'Đơn hàng', to: '/orders' },
+                { label: 'Đánh giá của tôi', to: '/reviews' }
+            ] : [])
+        ]
         : [{ label: 'Đăng nhập', to: '/login' }, { label: 'Đăng ký', to: '/register' }]
 
     const handleSignOut = () => {
@@ -78,6 +83,14 @@ const Header = () => {
                                     Theo dõi đơn hàng
                                 </Link>
                             </li>
+                            {user?.role === 'CUSTOMER' && (
+                                <li className="xl:px-5 xl:py-0 xs:py-3">
+                                    <Link to="/reviews">
+                                        <FontAwesomeIcon icon={faStar} className="mr-1" />
+                                        Đánh giá của tôi
+                                    </Link>
+                                </li>
+                            )}
                             <li className="xl:px-5 xl:py-0 xs:py-3">
                                 <Link to="#">
                                     <FontAwesomeIcon icon={faPhone} className="mr-1" />

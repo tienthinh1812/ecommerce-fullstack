@@ -28,6 +28,11 @@ const moderate = async (req, res) => {
     const data = await service.moderate(parseId(req.params.id), status, reason);
     res.json({ success: true, data });
 };
+const mine = async (req, res) => {
+    const { page, limit } = v.page(req.query);
+    const data = await service.mine(req.user.id, page, limit);
+    res.json({ success: true, data });
+};
 const management = async (req, res) => {
     const { page, limit } = v.page(req.query);
     res.json({ success: true, data: await service.management(page, limit) });
@@ -38,5 +43,6 @@ module.exports = {
     edit,
     remove,
     moderate,
+    mine,
     management
 };

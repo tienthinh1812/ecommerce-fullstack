@@ -53,9 +53,32 @@ const remove = async (db, id) => {
 const moderate = async (db, id, status, reason) => {
     await db.execute(`UPDATE reviews SET status = ?, moderation_reason = ? WHERE id = ?`, [status, reason, id]);
 };
+const mine = async (db, userId, page, limit) => {
+    const [rows] = await db.execute(`SELECT r.id, r.products_id AS product_id,
+        r.orders_items_id AS order_item_id, r.rating, r.title, r.content,
+        r.status, r.moderation_reason, r.created_at,
+        p.name AS product_name, o.order_code
+        FROM reviews r
+        JOIN orders_items oi ON oi.id = r.orders_items_id
+        JOIN orders o ON o.id = oi.order_id
+        JOIN products p ON p.id = r.products_id
+        WHERE r.users_id = ? AND o.user_id = ?
+        ORDER BY r.id DESC LIMIT ? OFFSET ?`,
+        [userId, userId, String(limit + 1), String((page - 1) * limit)]);
+    return {
+        items: rows.slice(0, limit),
+        pagination: { page, limit, has_next: rows.length > limit }
+    };
+};
 const management = async (db, page, limit) => {
-    const [rows] = await db.execute(`SELECT id, users_id, products_id, orders_items_id, rating, title, content, status, moderation_reason, created_at 
-        FROM reviews ORDER BY id DESC LIMIT ? OFFSET ?`, [String(limit + 1), String((page - 1) * limit)]);
+    const [rows] = await db.execute(`SELECT r.id, r.users_id, r.products_id AS product_id,
+        r.orders_items_id AS order_item_id, r.rating, r.title, r.content, r.status,
+        r.moderation_reason, r.created_at, p.name AS product_name, o.order_code
+        FROM reviews r
+        JOIN products p ON p.id = r.products_id
+        JOIN orders_items oi ON oi.id = r.orders_items_id
+        JOIN orders o ON o.id = oi.order_id
+        ORDER BY r.id DESC LIMIT ? OFFSET ?`, [String(limit + 1), String((page - 1) * limit)]);
     return {
         items: rows.slice(0, limit),
         pagination: { page, limit, has_next: rows.length > limit }
@@ -72,5 +95,6 @@ module.exports = {
     dependencies,
     remove,
     moderate,
+    mine,
     management
 };
