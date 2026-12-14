@@ -133,7 +133,9 @@ const ProductDetail = ({ id }) => {
                 <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-10 lg:gap-16">
 
                     {/* Thư viện ảnh */}
-                    <div className="lg:grid lg:grid-cols-[5.5rem_minmax(0,1fr)] lg:gap-4 lg:items-start">
+                    <div className={gallery.length > 1
+                        ? "lg:grid lg:grid-cols-[5.5rem_minmax(0,1fr)] lg:gap-4 lg:items-start"
+                        : ""}>
                         <div className="relative aspect-4/3 bg-gray-100 lg:order-2">
                             <SafeImage key={activeImage?.image_url} value={activeImage?.image_url} alt={data.name}
                                 className="w-full h-full object-contain" />

@@ -4,7 +4,7 @@ const { fail } = require("../utils/catalogHelpers");
 
 const upload = async (file) => {
     if (!file) fail(400, "Cần gửi một tệp ở field image");
-    const base = print.env.UPLOAD_PUBLIC_BASE_URL;
+    const base = process.env.UPLOAD_PUBLIC_BASE_URL;
     let parsed;
     try { parsed = new URL(base); }
     catch { throw new Error("UPLOAD_PUBLIC_BASE_URL chưa hợp lệ"); }
