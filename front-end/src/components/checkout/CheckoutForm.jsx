@@ -1,21 +1,23 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Form, Link, useNavigate } from "react-router-dom";
 import { createOrder } from "../../services/orderService";
 import useAccountAction from "../../hooks/useAccountAction";
 import checkoutBody from "../../utils/checkoutBody";
 import { priceText } from "../../utils/catalogDisplay";
 import { previewTotal } from "../../utils/orderDisplay";
 import useAccountRequest from "../../hooks/useAccountRequest";
+import { addToCart } from "../../services/cartService";
+import AddressModal from "./AddressModal";
 const CheckoutForm = ({ cart, options }) => {
     const { data } = useAccountRequest("address");
     const address = data?.find((item) => item.is_default === 1);
-
     const navigate = useNavigate();
     const action = useAccountAction();
     const [shippingId, setShippingId] = useState("");
     const [invalid, setInvalid] = useState("");
     const [pickedId, setPickedId] = useState(null);
     const addressId = pickedId ?? address?.id ?? null;
+    const [open, setOpen] = useState(false);
 
     const shipping = options.shipping_methods.find((item) =>
         String(item.id) === shippingId);
@@ -98,9 +100,17 @@ const CheckoutForm = ({ cart, options }) => {
                                             Cập nhật
                                         </button>
                                     </div>
+
                                 </div>
                             )
-                        })}
+                        })
+                        }
+                    </div>
+                    <div className="my-3">
+                        <button type="button" onClick={() => setOpen(true)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-dashed border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            + Thêm địa chỉ
+                        </button>
                     </div>
                     <label className="mb-2 block text-sm text-gray-700">Vận chuyển
                         <select value={shippingId}
@@ -243,6 +253,7 @@ const CheckoutForm = ({ cart, options }) => {
                     </p>
                 )}
             </form>
+            {open && <AddressModal onClose={() => setOpen(false)} />}
         </div>
     );
 };

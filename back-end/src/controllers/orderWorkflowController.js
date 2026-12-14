@@ -1,10 +1,11 @@
 const service = require("../services/orderWorkflowService");
 const v = require("../utils/workflowValidation");
 const { parseId } = require("../utils/catalogHelpers");
+const managementOrderQuery = require("../utils/managementOderQuery");
 
 const list = async (req, res) => {
-    const { page, limit } = v.page(req.query);
-    res.json({ success: true, data: await service.list(page, limit) });
+    const filters = managementOrderQuery.read(req.query);
+    res.json({ success: true, data: await service.list(filters) });
 };
 
 const detail = async (req, res) => {

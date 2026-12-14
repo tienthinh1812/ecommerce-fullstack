@@ -10,8 +10,8 @@ const nextStatus = {
 
 const isCod = (payment) => String(payment?.method || "").toUpperCase() === "COD";
 
-const list = (page, limit) =>
-    withTransaction((db) => model.list(db, page, limit));
+const list = (filters) =>
+    withTransaction((db) => model.list(db, filters));
 
 const detail = (id) =>
     withTransaction(async (db) => {

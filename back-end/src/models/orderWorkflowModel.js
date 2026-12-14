@@ -6,22 +6,29 @@ const lock = async (db, id) => {
     return rows[0];
 };
 
-const list = async (db, page, limit) => {
-    const [rows] = await db.execute(
-        `SELECT o.id, o.order_code, o.user_id, a.recipient_name, o.total_amount,
-            o.status AS order_status,
-            (SELECT p.status FROM payments p
-              WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS payment_status,
-            o.created_at
-       FROM orders o
-       JOIN addresses a ON a.id = o.address_id
-      ORDER BY o.id DESC
-      LIMIT ? OFFSET ?`,
-        [String(limit + 1), String((page - 1) * limit)]
-    );
+const list = async (db, filters) => {
+    const { page, limit, q, status, payment, from, to } = filters;
+    const conditions = [];
+    const values = [];
+    const add = (sql, value) => {
+        if (value !== null) { conditions.push(sql); values.push(value); }
+    };
+    add("LOCATE(?, o.order_code) > 0", q);
+    add("o.status = ?", status);
+    add("pm.code = ?", payment);
+    add("o.created_at >= ?", from);
+    add("o.created_at < DATE_ADD(?, INTERVAL 1 DAY)", to);
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id, a.recipient_name, o.total_amount, o.status,
+    o.created_at, pm.code AS payment_method_id
+    FROM orders o
+    JOIN payment_methods pm ON pm.id = o.payment_method_id
+    JOIN addresses a ON a.id = o.address_id
+        ${where} ORDER BY o.id DESC LIMIT ? OFFSET ?`,
+        [...values, String(limit + 1), String((page - 1) * limit)]);
     return {
         items: rows.slice(0, limit),
-        pagination: { page, limit, has_next: rows.length > limit },
+        pagination: { page, limit, has_next: rows.length > limit }
     };
 };
 
