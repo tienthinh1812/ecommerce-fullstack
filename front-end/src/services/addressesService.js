@@ -12,4 +12,9 @@ const loadAddresses = async (token, signal) => {
     return response.data.data;
 }
 
-export { loadAddresses }
+const createAddress = async (body, token) => {
+    const response = await api.post("/address", body, auth(token));
+    return response.data.data
+}
+
+export { loadAddresses, createAddress }

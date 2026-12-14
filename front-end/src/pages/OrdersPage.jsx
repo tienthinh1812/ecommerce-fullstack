@@ -3,8 +3,7 @@ import useAccountRequest from "../hooks/useAccountRequest";
 import { priceText } from "../utils/catalogDisplay";
 import Banner from "../components/common/Banner";
 const Orders = ({ page, go }) => {
-    const { data, error, loading, retry } = useAccountRequest("orders", null, page);
-    console.log(data);
+    const { data, error, loading, retry } = useAccountRequest("orders", null, page)
 
     return (
         <>
@@ -16,7 +15,7 @@ const Orders = ({ page, go }) => {
                     </p>
                 )}
 
-                {data && data.item.length === 0 && (
+                {data && data.items.length === 0 && (
                     <p className="rounded-xl border border-dashed border-gray-300 bg-gray-50 py-10 text-center text-sm text-gray-500">
                         Trang này chưa có đơn hàng.
                     </p>
@@ -24,7 +23,7 @@ const Orders = ({ page, go }) => {
 
                 <div className="space-y-4">
                     {data &&
-                        data.item.map((order) => (
+                        data.items.map((order) => (
                             <article
                                 key={order.id}
                                 className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md"
