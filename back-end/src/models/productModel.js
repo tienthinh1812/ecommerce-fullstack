@@ -1,5 +1,6 @@
 const pool = require("../config/database");
-const publicWhere = `p.status = 'ACTIVE' AND c.status = 'ACTIVE'`;
+const publicWhere = `p.status IN ('active', 'out_of_stock')
+    AND c.status = 'active'`;
 const list = async (management = false) => {
   const where = management ? "" : `WHERE ${publicWhere}`;
   const [rows] = await pool.execute(

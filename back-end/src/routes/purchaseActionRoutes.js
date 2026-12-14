@@ -6,7 +6,6 @@ const orders = require("../controllers/orderWorkflowController");
 const payments = require("../controllers/paymentController");
 const reviews = require("../controllers/reviewController");
 
-router.get("/products/:productId/reviews", asyncRoute(reviews.list));
 
 router.use(requireAuth, authorize("CUSTOMER"));
 router.get("/reviews/my-reviews", asyncRoute(reviews.mine));
