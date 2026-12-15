@@ -13,7 +13,7 @@ const insert = async (body, userId) => {
         INSERT INTO addresses (user_id, recipient_name, phone, province, district, ward, street_address, is_default)
         VALUES (?,?,?,?,?,?,?,?)
         `, [userId, body.recipient_name, body.phone, body.province, body.district, body.ward, body.street_address, body.is_default])
-    
+
     return address(userId);
 }
 
@@ -26,6 +26,7 @@ const update = async (body, userId, id) => {
     return address(userId);
 }
 
+
 const changeDefault = async (value, id, userId) => {
     await pool.execute(`
         UPDATE addresses SET is_default = ? WHERE id = ? AND user_id = ?
@@ -33,4 +34,4 @@ const changeDefault = async (value, id, userId) => {
 }
 
 
-module.exports = {address, insert, update, changeDefault}
+module.exports = { address, insert, update, changeDefault }

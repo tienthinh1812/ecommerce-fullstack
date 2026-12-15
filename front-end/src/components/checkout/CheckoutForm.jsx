@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Form, Link, useNavigate } from "react-router-dom";
 import { createOrder } from "../../services/orderService";
 import useAccountAction from "../../hooks/useAccountAction";
@@ -9,16 +9,16 @@ import useAccountRequest from "../../hooks/useAccountRequest";
 import { addToCart } from "../../services/cartService";
 import AddressModal from "./AddressModal";
 const CheckoutForm = ({ cart, options }) => {
-    const { data } = useAccountRequest("address");
-    const address = data?.find((item) => item.is_default === 1);
+    const { data, retry } = useAccountRequest("address");
+    let address = data?.find((item) => item.is_default === 1);
     const navigate = useNavigate();
     const action = useAccountAction();
     const [shippingId, setShippingId] = useState("");
     const [invalid, setInvalid] = useState("");
     const [pickedId, setPickedId] = useState(null);
-    const addressId = pickedId ?? address?.id ?? null;
+    let addressId = pickedId ?? address?.id ?? null;
     const [open, setOpen] = useState(false);
-
+    const [updateAddress, setUpdateAddress] = useState(address);
     const shipping = options.shipping_methods.find((item) =>
         String(item.id) === shippingId);
     const payments = options.payment_methods.filter((item) =>
@@ -47,6 +47,7 @@ const CheckoutForm = ({ cart, options }) => {
     if (payments.length === 0 || options.shipping_methods.length === 0) {
         return <p role="alert">Chưa có vận chuyển hoặc thanh toán đang hoạt động.</p>;
     }
+
     return (
         <div className="container m-10">
             <form className="mt-10" onSubmit={submit}>
@@ -95,7 +96,10 @@ const CheckoutForm = ({ cart, options }) => {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => console.log("Cập nhật:", address.id)}
+                                            onClick={() => {
+                                                setOpen(true)
+                                                setUpdateAddress(address)
+                                            }}
                                             className="shrink-0 text-sm text-[#1677ff] hover:text-[#0958d9]" >
                                             Cập nhật
                                         </button>
@@ -107,7 +111,7 @@ const CheckoutForm = ({ cart, options }) => {
                         }
                     </div>
                     <div className="my-3">
-                        <button type="button" onClick={() => setOpen(true)}
+                        <button type="button" onClick={() => { setOpen(true); setUpdateAddress({}) }}
                             className="inline-flex items-center gap-1 rounded-lg border border-dashed border-blue-600 px-4 py-2 text-sm font-semibold text-blue-600 transition-colors hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
                             + Thêm địa chỉ
                         </button>
@@ -253,7 +257,7 @@ const CheckoutForm = ({ cart, options }) => {
                     </p>
                 )}
             </form>
-            {open && <AddressModal onClose={() => setOpen(false)} />}
+            {open && <AddressModal onClose={() => setOpen(false)} refresh={retry} address={updateAddress} />}
         </div>
     );
 };

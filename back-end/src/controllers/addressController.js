@@ -26,11 +26,12 @@ const get = async (req, res) => {
 }
 
 const add = async (req, res) => {
-    res.json({success: true, data: await save(bodyAddress(req.body), req.user.id)})
+    res.json({ success: true, data: await save(bodyAddress(req.body), req.user.id) })
 }
+
 
 const update = async (req, res) => {
-    res.json({success:true, data: await save(bodyAddress(req.body), req.user.id, req.params.id)})
+    res.json({ success: true, data: await save(bodyAddress(req.body), req.user.id, req.params.id) })
 }
 
-module.exports = {get, add, update}
+module.exports = { get, add, update }

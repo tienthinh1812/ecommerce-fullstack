@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
-import { createAddress } from "../../services/addressesService";
+import { createAddress, updateAddress } from "../../services/addressesService";
 import useAccountAction from "../../hooks/useAccountAction";
 
 const initialForm = {
@@ -27,10 +27,9 @@ function Field({ label, id, children }) {
     );
 }
 
-export default function AddressModal({ onClose, onSubmit }) {
+export default function AddressModal({ onClose, refresh, address = null }) {
     const action = useAccountAction();
-    const [form, setForm] = useState(initialForm);
-
+    const [form, setForm] = useState(address || initialForm);
 
     useEffect(() => {
         const onKeyDown = (e) => e.key === "Escape" && onClose();
@@ -51,13 +50,25 @@ export default function AddressModal({ onClose, onSubmit }) {
         e.preventDefault();
         e.stopPropagation();
         const result = {
-            ...form,
+            recipient_name: form.recipient_name,
+            phone: form.phone,
+            province: form.province,
+            district: form.district,
+            ward: form.ward,
+            street_address: form.street_address,
             is_default: form.is_default ? 1 : 0
         }
-        action.run((token) => createAddress(result, token), () => {
-            navigate(`/checkout`, { replace: true, state: { created: true } });
-        });
-        onClose();
+        if (address.id) {
+            action.run((token) => updateAddress(result, address.id, token), () => {
+                refresh();
+                onClose();
+            });
+        } else {
+            action.run((token) => createAddress(result, token), () => {
+                refresh();
+                onClose();
+            });
+        }
     };
 
     return (
@@ -125,7 +136,6 @@ export default function AddressModal({ onClose, onSubmit }) {
                             className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
                         Đặt làm địa chỉ mặc định
                     </label>
-
                     <div className="flex gap-3 pt-2">
                         <button type="button" onClick={onClose}
                             className="flex-1 rounded-lg border border-gray-300 py-2.5 font-semibold text-gray-700 hover:bg-gray-50">

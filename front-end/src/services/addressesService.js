@@ -17,4 +17,9 @@ const createAddress = async (body, token) => {
     return response.data.data
 }
 
-export { loadAddresses, createAddress }
+const updateAddress = async (body, id, token) => {
+    const response = await api.put(`/address/${id}`, body, auth(token));
+    return response.data.data
+}
+
+export { loadAddresses, createAddress, updateAddress }
