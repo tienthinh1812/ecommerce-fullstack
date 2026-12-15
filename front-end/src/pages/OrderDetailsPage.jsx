@@ -9,6 +9,7 @@ import RequestError from "../components/common/RequestError";
 import PurchaseReview from "../components/orders/PurchaseReview";
 import OrderPayment from "../components/payments/OrderPayment";
 import NotFound from "./NotFound";
+import CancelOrder from "./CancelOrder";
 const OrderDetails = ({ id }) => {
     const { data, error, loading, retry } = useAccountRequest("order", id);
     const location = useLocation();
