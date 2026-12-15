@@ -46,7 +46,7 @@ const ProductDetail = ({ id }) => {
                 <div className="container py-10"><RequestError retry={retry} /></div>
             </>
         );
-    }
+    };
 
     const gallery = data.images ?? [];
     const activeImage = gallery[activeIndex] ?? gallery[0];
@@ -132,8 +132,9 @@ const ProductDetail = ({ id }) => {
             <div className="container py-10 lg:py-14">
                 <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-10 lg:gap-16">
 
-                    {/* Thư viện ảnh */}
-                    <div className="lg:grid lg:grid-cols-[5.5rem_minmax(0,1fr)] lg:gap-4 lg:items-start">
+                    <div className={gallery.length > 1
+                        ? "lg:grid lg:grid-cols-[5.5rem_minmax(0,1fr)] lg:gap-4 lg:items-start"
+                        : ""}>
                         <div className="relative aspect-4/3 bg-gray-100 lg:order-2">
                             <SafeImage key={activeImage?.image_url} value={activeImage?.image_url} alt={data.name}
                                 className="w-full h-full object-contain" />
@@ -176,7 +177,6 @@ const ProductDetail = ({ id }) => {
                         )}
                     </div>
 
-                    {/* Thông tin và mua hàng */}
                     <div className="lg:sticky lg:top-6 lg:self-start">
                         <h1 className="text-3xl lg:text-4xl font-semibold leading-tight tracking-tight">
                             {data.name}
@@ -261,7 +261,6 @@ const ProductDetail = ({ id }) => {
                     </div>
                 </div>
 
-                {/* Mô tả và đánh giá */}
                 <div className="mt-16 lg:mt-24 max-w-3xl">
                     <div role="tablist" className="flex gap-8 border-b border-gray-300 mb-8">
                         <button type="button" role="tab" aria-selected={activeTab === "description"}
@@ -293,7 +292,7 @@ const ProductDetailsPage = () => {
     const { id } = useParams();
 
     return id ? <ProductDetail key={id} id={id} /> : <NotFound />
-}
+};
 
 export default ProductDetailsPage;
 
