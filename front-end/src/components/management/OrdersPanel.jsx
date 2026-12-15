@@ -11,6 +11,7 @@ const tone = { pending: "wait", confirmed: "muted", shipping: "muted", completed
 const OrdersPanel = () => {
     const [page, setPage] = useState(1);
     const { data, loading, error, retry } = useCommerceRequest("managerOrders", null, page);
+
     const [shown, setShown] = useState(null);
     const [openId, setOpenId] = useState(null);
     if (data && data !== shown) setShown(data);
