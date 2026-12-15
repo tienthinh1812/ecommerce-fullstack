@@ -3,7 +3,7 @@ import useAccountRequest from "../hooks/useAccountRequest";
 import { priceText } from "../utils/catalogDisplay";
 import Banner from "../components/common/Banner";
 const Orders = ({ page, go }) => {
-    const { data, error, loading, retry } = useAccountRequest("orders", null, page)
+    const { data, error, loading, retry } = useAccountRequest("orders", null, page);
 
     return (
         <>
