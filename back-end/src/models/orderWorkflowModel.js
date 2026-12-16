@@ -20,8 +20,9 @@ const list = async (db, filters) => {
     add("o.created_at < DATE_ADD(?, INTERVAL 1 DAY)", to);
     const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
     const [rows] = await db.execute(`SELECT o.id, o.order_code, o.user_id, a.recipient_name, o.total_amount, o.status,
-    o.created_at, pm.code AS payment_method_id
+    o.created_at, pm.code AS payment_method_id, p.status as payment_status
     FROM orders o
+    JOIN payments p ON p.order_id = o.id
     JOIN payment_methods pm ON pm.id = o.payment_method_id
     JOIN addresses a ON a.id = o.address_id
         ${where} ORDER BY o.id DESC LIMIT ? OFFSET ?`,

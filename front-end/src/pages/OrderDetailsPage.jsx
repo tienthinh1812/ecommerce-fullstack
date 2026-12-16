@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import useAccountRequest from "../hooks/useAccountRequest";
 import { validProductId, priceText } from "../utils/catalogDisplay";
-import { canCancel, isCompleted, orderLabel, paymentLabel, dateText }
+import { isCompleted, orderLabel, paymentLabel, dateText }
     from "../utils/orderDisplay";
 import Banner from "../components/common/Banner";
 import RequestError from "../components/common/RequestError";
@@ -9,7 +9,6 @@ import RequestError from "../components/common/RequestError";
 import PurchaseReview from "../components/orders/PurchaseReview";
 import OrderPayment from "../components/payments/OrderPayment";
 import NotFound from "./NotFound";
-import CancelOrder from "./CancelOrder";
 const OrderDetails = ({ id }) => {
     const { data, error, loading, retry } = useAccountRequest("order", id);
     const location = useLocation();
@@ -192,7 +191,6 @@ const OrderDetails = ({ id }) => {
 
                 <OrderPayment id={id} refreshOrder={retry} />
 
-                {canCancel(data) && <CancelOrder id={id} refresh={retry} />}
             </div>
         </>
     );
