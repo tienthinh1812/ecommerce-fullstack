@@ -51,7 +51,7 @@ const OrdersPanel = () => {
                                             <td className="py-3 px-3">{order.recipient_name}</td>
                                             <td className="py-3 px-3 tabular-nums">{priceText(order.total_amount)}</td>
                                             <td className="py-3 px-3">
-                                                <span className={badgeClass(tone[String(order.order_status).toLowerCase()])}>{orderLabel(order.order_status)}</span>
+                                                <span className={badgeClass(tone[String(order.status).toLowerCase()])}>{orderLabel(order.status)}</span>
                                                 <span className="block mt-1 text-sm text-gray-500">{paymentLabel(order.payment_status)}</span>
                                             </td>
                                             <td className="py-3 pl-3 text-right">
